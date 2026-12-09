@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../functions/roulette_motion.dart';
+import '../../functions/sound.dart';
 import '../../game_engine/gambling/roulette.dart';
 import '../../providers/brawl_provider.dart';
 import '../dialogs.dart';
 import '../theme.dart';
+import '../ui_clicks.dart';
 import 'roulette_wheel.dart';
 
 /// A roulette table. The engine decides the number the moment the captain
@@ -67,6 +69,9 @@ class _RouletteTableState extends ConsumerState<RouletteTable>
     final bet = _bet(allIn ? before.credits : _stake);
     final error = ref.read(brawlProvider.notifier).spinRoulette(bet);
     if (error != null) return showError(context, error);
+    SoundBoard.instance
+      ..play(Sfx.coinDrop)
+      ..play(Sfx.rouletteSpin);
     final now = RouletteMotion.at(_shown, _wheelFrom, _ballFrom, _spin.value);
     setState(() {
       _heldCredits = before.credits;
@@ -167,20 +172,22 @@ class _RouletteTableState extends ConsumerState<RouletteTable>
                   const SizedBox(width: 8),
                 ],
                 Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Palette.hell,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                    onPressed: _spinning || credits <= 0
-                        ? null
-                        : () => _go(allIn: true),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _allInLabel,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                  child: QuietTap(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Palette.hell,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _spinning || credits <= 0
+                          ? null
+                          : () => _go(allIn: true),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _allInLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ),
                   ),
@@ -188,15 +195,17 @@ class _RouletteTableState extends ConsumerState<RouletteTable>
               ],
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
-              onPressed: _spinning || _stake > credits ? null : () => _go(),
-              icon: const Icon(Icons.casino),
-              label: Text(
-                'Spin: $_stake cr on ${_bet(_stake).label} '
-                '(pays ${_kind.odds} to 1)',
+            QuietTap(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: _spinning || _stake > credits ? null : () => _go(),
+                icon: const Icon(Icons.casino),
+                label: Text(
+                  'Spin: $_stake cr on ${_bet(_stake).label} '
+                  '(pays ${_kind.odds} to 1)',
+                ),
               ),
             ),
           ],

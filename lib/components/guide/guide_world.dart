@@ -39,10 +39,12 @@ List<Widget> guideWorld() => [
         ('goods_medicine', 'Medicine'),
       ]),
       GuideText(
-        'LETS GO GAMBLING! The human stations run roulette. Everywhere else '
-        'runs 27, the Ál counting game: take tiles to count up in threes '
-        'without going one over a multiple of three, walk away at 9, or go '
-        'all the way to 27 for the big payout.',
+        'LETS GO GAMBLING! Every station has three tables. 27 is the Ál '
+        'counting game: take tiles to count up in threes without going one '
+        'over a multiple of three, walk away at 9, or go all the way to 27 '
+        'for the big payout. The humans brought roulette and blackjack: get '
+        'closer to 21 than the dealer, who stands on 17. Blackjack pays 3 '
+        'to 2.',
       ),
     ],
   ),

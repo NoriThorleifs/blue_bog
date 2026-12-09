@@ -3,11 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../functions/sound.dart';
 import '../../game_engine/brawl/brawl.dart';
 import '../../game_engine/gambling/twenty_seven.dart';
 import '../../providers/brawl_provider.dart';
 import '../dialogs.dart';
 import '../theme.dart';
+import '../ui_clicks.dart';
 import 'twenty_seven_colours.dart';
 import 'twenty_seven_count.dart';
 import 'twenty_seven_pool.dart';
@@ -51,6 +53,12 @@ class _TwentySevenTableState extends ConsumerState<TwentySevenTable>
   );
 
   @override
+  void initState() {
+    super.initState();
+    SoundBoard.instance.play(Sfx.splash);
+  }
+
+  @override
   void dispose() {
     _water.dispose();
     _pick.dispose();
@@ -66,6 +74,7 @@ class _TwentySevenTableState extends ConsumerState<TwentySevenTable>
   Future<void> _take(int index) async {
     if (_picking != null) return;
     final faceDown = index != 0;
+    SoundBoard.instance.play(Sfx.chipsStack);
     setState(() => _picking = index);
     _pick.duration = Duration(milliseconds: faceDown ? 900 : 320);
     await _pick.forward(from: 0);
@@ -240,14 +249,16 @@ class _TwentySevenTableState extends ConsumerState<TwentySevenTable>
                         ? Curves.easeInOut.transform((p / 0.6).clamp(0.0, 1.0))
                         : 0.0;
                     final lift = faceDown ? 0.0 : Curves.easeOut.transform(p);
-                    return CountTile(
-                      value: g.triad[i],
-                      water: _water,
-                      faceDown: faceDown,
-                      flip: flip,
-                      lift: lift,
-                      dimmed: _picking != null && !picking,
-                      onTap: _picking == null ? () => _take(i) : null,
+                    return QuietTap(
+                      child: CountTile(
+                        value: g.triad[i],
+                        water: _water,
+                        faceDown: faceDown,
+                        flip: flip,
+                        lift: lift,
+                        dimmed: _picking != null && !picking,
+                        onTap: _picking == null ? () => _take(i) : null,
+                      ),
                     );
                   },
                 ),

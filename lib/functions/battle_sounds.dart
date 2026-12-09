@@ -82,6 +82,16 @@ List<Cue> battleCues(FightRecord record) {
     }
   }
 
+  // A shield going down, from charged to nothing.
+  final snapshots = record.result.snapshots;
+  for (var i = 1; i < snapshots.length; i++) {
+    for (final side in [0, 1]) {
+      if (snapshots[i - 1].shield[side] > 0 && snapshots[i].shield[side] == 0) {
+        cue(snapshots[i].time, Sfx.shieldDown, side, 0.6);
+      }
+    }
+  }
+
   // The Hell Clock ticks backwards as the fight begins.
   for (final (side, loadout) in [record.player, record.enemy].indexed) {
     if (loadout.slots.contains(hellClock.id)) cue(0, Sfx.hellClock, side, 0.7);
@@ -98,7 +108,7 @@ List<Cue> battleCues(FightRecord record) {
         cue(result.seconds + 0.5, Sfx.victory, null, 0.8);
       case CombatOutcome.loss:
         cue(result.seconds, Sfx.shipExplode, 0);
-        cue(result.seconds + 0.5, Sfx.defeat, null, 0.8);
+        cue(result.seconds, Sfx.shipBreaks, null);
       case CombatOutcome.escape:
         break;
     }

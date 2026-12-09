@@ -39,6 +39,11 @@ class BrawlController extends Notifier<BrawlState?> {
   String? takeTile(int index) => _attempt((s) => _engine.takeTile(s, index));
   String? keepCounting() => _attempt(_engine.keepCounting);
   String? walkAway() => _attempt(_engine.walkAway);
+  String? dealBlackjack(int stake) =>
+      _attempt((s) => _engine.dealBlackjack(s, stake));
+  String? hit() => _attempt(_engine.hit);
+  String? stand() => _attempt(_engine.stand);
+  String? doubleDown() => _attempt(_engine.doubleDown);
   String? spinRoulette(RouletteBet bet) =>
       _attempt((s) => _engine.spinRoulette(s, bet));
   String? choose(int index) => _attempt((s) => _engine.choose(s, index));

@@ -79,7 +79,9 @@ flutter:
     - assets/cards/
     - assets/species/
     - assets/events/
+    - "assets/cards/kenney_playing-cards-pack/PNG/Cards (large)/"
     - assets/sounds/
+    - assets/sounds/kenney_casino-audio/Audio/
 
   shaders:
     - shaders/pool.frag

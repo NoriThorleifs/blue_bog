@@ -69,4 +69,26 @@ void main() {
     expect(ours, isNot(contains(Sfx.laser)));
     expect(ours, isNot(contains(Sfx.shieldCharge)));
   });
+
+  test('shields going down make a sound, once each time', () {
+    final r = _record(['shield_1', 'laser_1'], act1Enemies[0]);
+    final downs = battleCues(r).where((c) => c.sfx == Sfx.shieldDown);
+    final snaps = r.result.snapshots;
+    var drops = 0;
+    for (var i = 1; i < snaps.length; i++) {
+      for (final side in [0, 1]) {
+        if (snaps[i - 1].shield[side] > 0 && snaps[i].shield[side] == 0) {
+          drops++;
+        }
+      }
+    }
+    expect(downs, hasLength(drops));
+  });
+
+  test('losing breaks the captain\'s ship', () {
+    final r = _record(['laser_1'], act1Enemies[4]);
+    expect(r.result.outcome, CombatOutcome.loss);
+    final sfx = battleCues(r).map((c) => c.sfx);
+    expect(sfx, contains(Sfx.shipBreaks));
+  });
 }

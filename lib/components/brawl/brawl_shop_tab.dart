@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../game_engine/brawl/brawl.dart';
 import '../../game_engine/combat/catalog.dart';
@@ -9,6 +8,7 @@ import '../../game_engine/market.dart';
 import '../../providers/brawl_provider.dart';
 import '../cards/card_widgets.dart';
 import '../dialogs.dart';
+import '../gambling/game_picker.dart';
 import '../theme.dart';
 
 /// A famine, drought or glut at this station, while it lasts.
@@ -96,9 +96,9 @@ class ShopTab extends ConsumerWidget {
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-          onPressed: () => context.push('/brawl/gambling'),
+          onPressed: () => pickGamblingGame(context),
           icon: const Icon(Icons.casino),
-          label: Text('LETS GO GAMBLING! · ${brawl.gamblingGame.label}'),
+          label: const Text('LETS GO GAMBLING!'),
         ),
         const SizedBox(height: 12),
         _SupplyShock(brawl: brawl),

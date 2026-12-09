@@ -3,6 +3,7 @@ import '../combat/catalog.dart';
 import '../combat/combat.dart';
 import '../combat/equipment.dart';
 import '../deck/loadout.dart';
+import '../gambling/blackjack.dart';
 import '../gambling/roulette.dart';
 import '../gambling/twenty_seven.dart';
 import '../market.dart';
@@ -27,25 +28,31 @@ const brawlStations = {
   'kyberon': 'Kyberon',
 };
 
-/// The gambling den each station runs, by who mostly lives there.
+/// The games in every station's gambling den.
 enum GamblingGame {
-  roulette('Roulette'),
-  gor('Gor gambling hall'),
-  al('27');
+  al(
+    '27',
+    'The Ál counting game. Count up in threes; walk away at 9 or '
+        'go for 27.',
+  ),
+  roulette(
+    'Roulette',
+    'The humans brought it, and still count in tens. '
+        'Red, black or a number.',
+  ),
+  blackjack(
+    'Blackjack',
+    'Another human game. Get closer to 21 than the '
+        'dealer.',
+  );
 
-  const GamblingGame(this.label);
+  const GamblingGame(this.label, this.blurb);
   final String label;
+  final String blurb;
 }
 
-/// The games are run in Galactic Republic stations. Most Republic
-/// cultures count in threes, thanks to the Tern; the humans, still on base
-/// ten, brought roulette. For now the human stations run roulette and
-/// every other station runs 27, the Ál game, until the Gor game exists.
+/// Stations where lots of humans live.
 const _humanStations = {'orcha', 'kepler'};
-final stationGames = {
-  for (final id in brawlStations.keys)
-    id: _humanStations.contains(id) ? GamblingGame.roulette : GamblingGame.al,
-};
 
 /// Families left out of brawl mode: Hell shielding and fuel tanks do
 /// nothing without a map.
@@ -94,6 +101,7 @@ class BrawlState {
     this.lastCombat,
     this.lastSpin,
     this.twentySeven,
+    this.blackjack,
     this.lost = false,
     this.humans = const HumanResources(count: 0, loyalty: 50, drift: 0),
     this.retired = false,
@@ -145,6 +153,9 @@ class BrawlState {
 
   /// The game of 27 on the table, in progress or just finished.
   TwentySeven? twentySeven;
+
+  /// The hand of blackjack on the table, in progress or just finished.
+  Blackjack? blackjack;
   bool lost;
 
   /// The human colony aboard.
@@ -214,7 +225,6 @@ class BrawlState {
   bool get endless => flags.contains(wentEndless);
 
   String get stationName => brawlStations[station]!;
-  GamblingGame get gamblingGame => stationGames[station]!;
 
   /// Whether lots of humans live at this station, so more sign on here.
   bool get humansLiveHere => _humanStations.contains(station);
@@ -253,6 +263,7 @@ class BrawlState {
     lastCombat: lastCombat,
     lastSpin: lastSpin,
     twentySeven: twentySeven,
+    blackjack: blackjack,
     lost: lost,
     humans: humans,
     retired: retired,

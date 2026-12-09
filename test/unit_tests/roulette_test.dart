@@ -77,11 +77,14 @@ void main() {
     );
   });
 
-  test('human stations run roulette, and the rest run 27', () {
-    expect(stationGames.keys.toSet(), brawlStations.keys.toSet());
-    expect(stationGames['orcha'], GamblingGame.roulette);
-    expect(stationGames['kepler'], GamblingGame.roulette);
-    expect(stationGames['ulaval'], GamblingGame.al);
+  test('every station runs every game', () {
+    final ulaval = engine.spinRoulette(
+      at('ulaval'),
+      const RouletteBet(BetKind.red, 25),
+    );
+    expect(ulaval.lastSpin, isNotNull);
+    expect(engine.dealTwentySeven(at('orcha'), 20).twentySeven, isNotNull);
+    expect(engine.dealBlackjack(at('kepler'), 25).blackjack, isNotNull);
   });
 
   test('the ball always comes to rest in the pocket the engine chose', () {

@@ -82,11 +82,7 @@ void main() {
     expect(won.twentySeven!.status, CountStatus.won);
   });
 
-  test('27 is played only where the Ál game runs, and all in is allowed', () {
-    expect(
-      () => engine.dealTwentySeven(at('orcha'), 20),
-      throwsA(isA<IllegalMove>()),
-    );
+  test('27 takes the table stakes, or all in', () {
     expect(
       () => engine.dealTwentySeven(at('ulaval'), 30),
       throwsA(isA<IllegalMove>()),

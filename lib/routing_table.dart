@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'game_engine/brawl/brawl.dart' show GamblingGame;
 import 'providers/brawl_provider.dart';
 import 'providers/run_provider.dart';
 import 'screens/brawl_screen.dart';
@@ -46,8 +47,10 @@ final routerProvider = Provider(
             builder: (context, state) => const CombatScreen(brawl: true),
           ),
           GoRoute(
-            path: 'gambling',
-            builder: (context, state) => const GamblingScreen(),
+            path: 'gambling/:game',
+            builder: (context, state) => GamblingScreen(
+              game: GamblingGame.values.byName(state.pathParameters['game']!),
+            ),
           ),
         ],
       ),

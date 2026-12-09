@@ -7,6 +7,7 @@ import '../combat/combat.dart';
 import '../combat/equipment.dart';
 import '../deck/loadout.dart';
 import '../engine.dart' show IllegalMove;
+import '../gambling/blackjack.dart';
 import '../gambling/roulette.dart';
 import '../gambling/twenty_seven.dart';
 import '../market.dart';
@@ -278,13 +279,10 @@ class BrawlEngine {
 
   // Gambling -------------------------------------------------------------------
 
-  /// One spin of the roulette wheel. Only at a station that runs roulette.
-  /// The stake is one of [rouletteStakes], or every credit the captain has.
+  /// One spin of the roulette wheel. The stake is one of [rouletteStakes],
+  /// or every credit the captain has.
   BrawlState spinRoulette(BrawlState state, RouletteBet bet) {
     _requireDocked(state);
-    if (state.gamblingGame != GamblingGame.roulette) {
-      throw IllegalMove('No roulette here');
-    }
     final allIn = bet.stake == state.credits && bet.stake > 0;
     if (!rouletteStakes.contains(bet.stake) && !allIn) {
       throw IllegalMove('The table doesn\'t take that bet');
@@ -302,15 +300,10 @@ class BrawlEngine {
     });
   }
 
-  void _requireGame(BrawlState s, GamblingGame game) {
-    _requireDocked(s);
-    if (s.gamblingGame != game) throw IllegalMove('Not played here');
-  }
-
   /// Deals a game of 27. The stake is one of [twentySevenStakes], or every
   /// credit the captain has, and is paid up front.
   BrawlState dealTwentySeven(BrawlState state, int stake) {
-    _requireGame(state, GamblingGame.al);
+    _requireDocked(state);
     if (state.twentySeven case final g? when !g.over) {
       throw IllegalMove('Finish the count first');
     }
@@ -341,7 +334,7 @@ class BrawlEngine {
     CountStatus need,
     TwentySeven Function(TwentySeven, GameRng) move,
   ) {
-    _requireGame(state, GamblingGame.al);
+    _requireDocked(state);
     final game = state.twentySeven;
     if (game == null || game.status != need) throw IllegalMove('Not now');
     return _step(state, (s, rng) {
@@ -352,6 +345,55 @@ class BrawlEngine {
     });
   }
 
+  /// Deals a hand of blackjack. The stake is one of [blackjackStakes], or
+  /// every credit the captain has, and is paid up front.
+  BrawlState dealBlackjack(BrawlState state, int stake) {
+    _requireDocked(state);
+    if (state.blackjack case final hand? when !hand.over) {
+      throw IllegalMove('Finish the hand first');
+    }
+    final allIn = stake == state.credits && stake > 0;
+    if (!blackjackStakes.contains(stake) && !allIn) {
+      throw IllegalMove('The table doesn\'t take that bet');
+    }
+    if (state.credits < stake) throw IllegalMove('Not enough credits');
+    return _step(state, (s, rng) {
+      final hand = Blackjack.deal(stake, rng);
+      s
+        ..credits += hand.payout - stake
+        ..blackjack = hand
+        ..log = [];
+    });
+  }
+
+  BrawlState hit(BrawlState state) => _play(state, (h) => h.hit());
+
+  BrawlState stand(BrawlState state) => _play(state, (h) => h.stand());
+
+  /// Doubles down: the same stake again, paid now, for one more card.
+  BrawlState doubleDown(BrawlState state) {
+    final hand = state.blackjack;
+    if (hand == null || !hand.canDouble) throw IllegalMove('Not now');
+    if (state.credits < hand.stake) throw IllegalMove('Not enough credits');
+    return _play(state, (h) => h.doubleDown(), cost: hand.stake);
+  }
+
+  BrawlState _play(
+    BrawlState state,
+    Blackjack Function(Blackjack) move, {
+    int cost = 0,
+  }) {
+    _requireDocked(state);
+    final hand = state.blackjack;
+    if (hand == null || hand.over) throw IllegalMove('Not now');
+    return _step(state, (s, _) {
+      final next = move(hand);
+      s
+        ..blackjack = next
+        ..credits += next.payout - cost;
+    });
+  }
+
   // Events and fights --------------------------------------------------------
 
   /// Leaves the station. Something always happens on the way out; the
@@ -359,11 +401,12 @@ class BrawlEngine {
   BrawlState launch(BrawlState state) {
     _requireDocked(state);
     return _step(state, (s, rng) {
-      // Leaving mid-count forfeits the stake on the table, and the wreckage
+      // Leaving mid-game forfeits the stake on the table, and the wreckage
       // stays behind.
       s
         ..plannedFight = const Fight()
         ..twentySeven = null
+        ..blackjack = null
         ..wreckage = []
         ..log = [];
       _pickEvent(s, rng);

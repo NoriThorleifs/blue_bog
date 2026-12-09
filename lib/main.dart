@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'components/theme.dart';
+import 'components/ui_clicks.dart';
 import 'functions/sound.dart';
 import 'routing_table.dart';
 
@@ -20,5 +21,6 @@ class BlueBogApp extends ConsumerWidget {
     debugShowCheckedModeBanner: false,
     theme: appTheme,
     routerConfig: ref.watch(routerProvider),
+    builder: (context, child) => UiClicks(child: child!),
   );
 }

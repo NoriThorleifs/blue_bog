@@ -2,15 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../functions/sound.dart';
 import '../../game_engine/brawl/brawl.dart';
+import '../../game_engine/combat/combat.dart';
 import '../../providers/brawl_provider.dart';
 
-class GameOver extends ConsumerWidget {
+class GameOver extends ConsumerStatefulWidget {
   const GameOver({super.key, required this.brawl});
   final BrawlState brawl;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GameOver> createState() => _GameOverState();
+}
+
+class _GameOverState extends ConsumerState<GameOver> {
+  @override
+  void initState() {
+    super.initState();
+    // A lost fight already broke the ship on the combat screen; Hell's sea
+    // or a lethal event breaks it here.
+    final brawl = widget.brawl;
+    final lostFight = brawl.lastCombat?.result.outcome == CombatOutcome.loss;
+    if (brawl.lost && !lostFight) SoundBoard.instance.play(Sfx.shipBreaks);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brawl = widget.brawl;
     final text = Theme.of(context).textTheme;
     final beaten = switch (brawl.bossesBeaten) {
       [] => 'the brawl',
