@@ -13,7 +13,7 @@ final crewEvents = <GameEvent>[
     condition: const HasFlag(Flag.hellbornAgentAboard),
     text:
         'One of your humans, a quiet engineer, tells the mess about growing '
-        'up on the Promethius: a red sky through the viewports, clocks '
+        'up on the Progenitus: a red sky through the viewports, clocks '
         'that ran the wrong way, a warm sea that smelled like brandy. The '
         'other humans have gone quiet. None of that sounds like a colony '
         'ship.',

@@ -2,7 +2,7 @@ How the lore in this vault drives the game's map, turns and events. The code liv
 
 ## Where the game starts in the timeline
 
-Everything in [[lore/outline|outline]] up to "The humans are allowed to set up a temporary residence in Ochra" has already happened when a run starts. These flags are set at turn 1: `gatecrash`, `gor_demilitarised`, `first_contact`, `humans_at_orcha`.
+Everything in [[lore/outline|outline]] up to "The humans are allowed to set up a temporary residence in Orcha" has already happened when a run starts. These flags are set at turn 1: `gatecrash`, `gor_demilitarised`, `first_contact`, `humans_at_orcha`.
 
 From there the outline plays out as **story beats**, checked at the end of every turn. Each beat has a base chance per turn, hidden modifiers (captain's choices, the humans aboard), and usually a deadline so the story can't stall. Outcomes are random within limits, so the galaxy's story differs between runs.
 
@@ -28,11 +28,11 @@ From there the outline plays out as **story beats**, checked at the end of every
 ## Map rules (enforced by tests)
 
 - The Center: 3 working gateways (one always to Orcha Station) and a dead one to Træ Træ Tene.
-- Kepler ↔ Bhrun-Gai only. Bhrun-Gai ↔ Kepler and Ghor-Dum. Ghor-Dum ↔ Bhrun-Gai and one random, but never more than 2 jumps from the Center.
-- Sublight only: Neo Terra from Orcha (hidden until the hive is found), Ur-Gor from Ghor-Dum, Úlaval from Úlamora, Sol from Kepler.
-- Kyndari ↔ Sol is a working, human-built gateway. Kyndari's network is connected to act 2 only by dead gateways.
+- Kepler ↔ Bhrun-Gai only. Bhrun-Gai ↔ Kepler and Ghor-Dhum. Ghor-Dhum ↔ Bhrun-Gai and one random, but never more than 2 jumps from the Center.
+- Sublight only: Neo Terra from Orcha (hidden until the hive is found), Ur-Gor from Ghor-Dhum, Úlavan from Úlamora, Sol from Kepler.
+- Kyndari ↔ Sol is a working gateway: the Unfortunates built it, it collapsed, and the humans restored it after conquering the stretch of Hell between the two gates. Kyndari's network is connected to act 2 only by dead gateways.
 - At most 4 gateways per star, from [[lore/how FTL works|how FTL works]].
-- Distances from [[lore/Map of the galaxy notes|Map of the galaxy notes]]: Sol–Center 2600 ly, Sol–Kepler 1810 ly, Neo Terra–Træ Træ Tene 127 px, Úlamora–Úlaval 54 px.
+- Distances from [[lore/Map of the galaxy notes|Map of the galaxy notes]]: Sol–Center 2600 ly, Sol–Kepler 1810 ly, Neo Terra–Træ Træ Tene 127 px, Úlamora–Úlavan 54 px.
 - The Center is not at the galactic core. It sits off toward the edge, up and to one side of Sol, and the act 1 network clusters around it. Orcha → Neo Terra → Træ Træ Tene points toward the open galaxy, where act 2 spreads out. Kyndari and act 3 lie beyond Sol on the opposite side.
 - Readability: pipes (gateways and sublight lanes) never cross, never pass within 50 px of a system they don't connect, and two pipes at the same system are always at least 22.5° apart. Dead gateways (other than the Center's) are at most 1000 px long.
 - Everything else is random per seed: positions, the extra systems (some from the vault, like Pax Morra, Kyberon, Narcillia, Zirmai and Tarsíus, others generated), and the links between them.
@@ -97,7 +97,7 @@ With a random-choice bot over 3000 runs: Yellow 38%, Red 23%, Blue 13%, ship los
 
 ## Decisions I made that you may want to change
 
-- **Spellings**: notes and prompt disagree. I used *Orcha Station* (note title; the prompt says Ocha, the outline Ochra), *Ghor-Dum* (prompt; species note says Gor-Dhum), *Træ Træ Tene* (map notes; prompt says tre-tre-trene), *Úlaval* (prompt and species note; map notes say Úlavan).
+- **Spellings**, settled by the author: *Progenitus* (the colony ship), *Orcha Station*, *Ghor-Dhum*, *Úlavan*, and *Træ Træ Tene* (map notes; the prompt said tre-tre-trene). Internal ids keep their old spelling (`ghor_dum`, `ulaval`).
 - The Center ↔ Orcha gateway is fixed, because [[lore/Orcha|Orcha]] says the station is the junction on the Center–Gor route.
 - The "big bois" homeworld invaded by Consumers is assumed to be Bhrun-Gai.
 - **The way into act 2** has three routes, and every one ends with the Center–Træ Træ Tene gateway open (the author wants several ways in, one result). A *Three plans for the dead gateway* beat reaches the captain wherever they are (in Hell, it waits for their next arrival), and the captain can back one:
@@ -106,26 +106,30 @@ With a random-choice bot over 3000 runs: Yellow 38%, Red 23%, Blue 13%, ship los
   - **The Unfortunates** (an Unfortunate captain, or 2 influence): they wake the gate themselves and deny it. Tern discontent +1. This route is a draft, not in the lore yet.
   - **Stay out of it:** the galaxy decides, the council most often, the coffin likelier the more bonded the humans aboard are, the Unfortunates least often. With random-choice bots, act 2 still starts around turn 22.
 - Code Green is once per run.
-- Playable species' starting homes: Tern and Unfortunates at the Center, Ál at Orcha, Bhrun at Bhrun-Gai, Gor at Ghor-Dum.
+- Playable species' starting homes: Tern and Unfortunates at the Center, Ál at Orcha, Bhrun at Bhrun-Gai, Gor at Ghor-Dhum.
 - Combat is a placeholder roll (firepower, hull and humans aboard vs. enemy strength) until the deck builder exists. Holding position at a station gives a few credits and repairs as a stand-in for markets and missions.
 
 ## Lore settled since the first draft
 
-- **The Havi civil war** was fought between Havi who wanted to live forever by uploading their minds (like Shining-head) and those who kept their bodies (like the Overseer). That's why the Overseer reacts so fast to humans hearing voices on their radios: they have to kill Shining-head before Shining-head can brainwash the humans or teach them the history the Havi want buried. The training-broadcast beat hints at this.
+- **The Havi civil war** was fought between Havi who wanted to live forever by uploading their minds (like Shining-head) and the concrete Havi who kept their bodies (like the Overseer). Tentative: the author is unsure of it because it's close to Endless Space 2's lore. The concrete Havi won a pyrrhic victory and never knew Shining-head survived. Only a few Havi are left: the Overseer, Shining-head (the last uploaded one), the Mourner (the last in Hell, and the most powerful) and a few concrete Havi cut off in other pockets. That's why the Overseer reacts so fast to humans hearing voices on their radios: they have to kill Shining-head before Shining-head can brainwash the humans or teach them the history the Havi want buried. The training-broadcast beat hints at this.
 - **Neo Terra's original name** is generated per run. It was a plain Havi agri-world whose gravity (about 1 G) made lifting cargo too expensive and was too heavy for anyone but humans and Consumers to live in comfortably. Story text uses `{sys:neo_terra}` so it shows whatever the planet is called at the time.
-- **The Consumers are modified cockroaches** that the Eldest took from Sol. The humans have always known who visited them, because the Unfortunates' mark is in their cave paintings. Only cockroach events reveal it: a hatchling from a smuggled crate of Consumer eggs, or a Consumer nymph stowing away (act 2+). With a strong enough bond the humans explain, which sets `roach_truth`. That doubles the odds of the Eldest's exposure in act 3 and unlocks its strongest version.
+- **The Consumers are modified cockroaches** that the Eldest took from Sol. The Unfortunates presented the samples to their masters as appeasement, without saying where they came from, and the uploaded Havi turned them into the Consumers in a top secret program as tensions rose before the civil war. Shining-head's raids on the Republic are ships of frozen eggs on five-year collision courses that slam into the most populated, least armoured parts of their targets. The humans have always known who visited them, because the Unfortunates' mark is in their cave paintings. Only cockroach events reveal it: a hatchling from a smuggled crate of Consumer eggs, or a Consumer nymph stowing away (act 2+). With a strong enough bond the humans explain, which sets `roach_truth`. That doubles the odds of the Eldest's exposure in act 3 and unlocks its strongest version.
 - **The Kyndari–Sol gateway is usable.** On every arrival the Solar fleet blocks you. You get in if your humans vouch for you (bond ≥ 50), if you used Code Green, or if you win an almost hopeless fight. Otherwise you're sent back. Entering Sol (`sol_entered`) triggers the final code.
-- **Humans at the start of the game** live aboard the Promethius and at Orcha Station, and have built new ships of their own that roam the galaxy. Their industry is growing; what limits them is food and housing. The House of the Elephant is being built in secret. No Republic species lets humans land on its worlds.
+- **Humans at the start of the game** live aboard the Progenitus and at Orcha Station, and have built new ships of their own that roam the galaxy. Their industry is growing; what limits them is food and housing. The House of the Elephant is being built in secret. No Republic species lets humans land on its worlds.
+- **Narrators are never human.** The lore always shows humans through alien eyes. The "triple gravity" in [[lore/introduction|introduction]] is triple the observer's own world's gravity.
+- **The name Unfortunates** is what the other species call them, because the Havi replaced them with the Tern. The humans using it too is a slip-up: their sci-fi stories, never scrubbed from the Progenitus' database, use the Unfortunates' iconography, learned when the humans reached Kyndari through Hell.
+- **The gatecrash** started when Satan, pushed by the human invasion of Hell, broke the seals at the Zirmai pipe and the demons poured into Kyndari. The lords of Hell had vowed to stay out of any dimension the Havi conquered; once Satan broke the vow, the rest followed.
+- **The Gor rearmed** after their forced demilitarisation by claiming to build tractors while building tanks.
 - **Kepler and the name Blue Bog.** Kepler is a high-gravity world orbiting a blue sun, with no intelligent life. An observation platform has watched its evolution for over a thousand years. The humans still aren't allowed to touch down there. To the Republic it is one unimportant blue bog kept for research; the humans are fighting for the right to settle the world they travelled so long to reach.
 
 ## Territories and borders
 
-`lib/game_engine/galaxy/territory.dart`. Gates take up so much room in Hell that they sit at intervals, so every **gate node** (any system with a gateway, working or dead) claims the space nearest to it, out to a maximum reach. Space beyond every reach belongs to nobody, because the Havi never expanded across the whole galaxy. Systems without gateways (Neo Terra, Ur-Gor, Úlaval) sit inside someone else's territory.
+`lib/game_engine/galaxy/territory.dart`. Gates take up so much room in Hell that they sit at intervals, so every **gate node** (any system with a gateway, working or dead) claims the space nearest to it, out to a maximum reach. Space beyond every reach belongs to nobody, because the Havi never expanded across the whole galaxy. Systems without gateways (Neo Terra, Ur-Gor, Úlavan) sit inside someone else's territory.
 
 Each node measures distance its own way, and the border styles fall out of that:
 - **Colonial**: square distance, which gives ruled straight lines, right angles and diagonals. The Center and Orcha always use it.
 - **Radial**: weighted circular distance, which gives arcs drawn around the gate. Kepler and Sol always use it.
-- **Contested**: distance plus noise, which gives squiggly lines. Ghor-Dum and Bhrun-Gai always use it. These can leave enclaves and exclaves, which is deliberate.
+- **Contested**: distance plus noise, which gives squiggly lines. Ghor-Dhum and Bhrun-Gai always use it. These can leave enclaves and exclaves, which is deliberate.
 - Every other node gets a random style per run.
 
 On the map, borders are drawn for discovered systems from act 1. From act 2, territories are filled with the colour of the faction controlling their gate node, with bold borders between factions. Control is run state (`SetControl` effect): a Bhrun surrender hands Bhrun-Gai to the Gor, Kepler goes back to the Republic on eviction, and Neo Terra goes to the humans when claimed.
@@ -134,18 +138,18 @@ The galaxy image is generated by `tool/generate_galaxy.py`, a top-down barred sp
 
 ## Factions
 
-`lib/game_engine/faction.dart`. **Major factions** hold territory and can expand. **Minor factions** hold little or none, but have ships and fight you if you're their enemy. Every human faction follows the captain of the Promethius as the de facto leader of humanity. That's what keeps humans pulling roughly the same way even though not all of them recognise the Havi's authority.
+`lib/game_engine/faction.dart`. **Major factions** hold territory and can expand. **Minor factions** hold little or none, but have ships and fight you if you're their enemy. Every human faction follows the captain of the Progenitus as the de facto leader of humanity. That's what keeps humans pulling roughly the same way even though not all of them recognise the Havi's authority.
 
 | Faction | Kind | Leader | How it gets territory |
 | --- | --- | --- | --- |
 | The Galactic Republic | major | the Overseer | All of act 1 at the start. Re-absorbs unaligned act 2 systems one gateway at a time (the *Reunification* beat). |
-| The colonist humans | major | the captain of the Promethius | Kepler, and Neo Terra once claimed |
+| The colonist humans | major | the captain of the Progenitus | Kepler, and Neo Terra once claimed |
 | The Uploaded *(working name)* | major | Shining-head | Forms in act 2+ only if the Republic has soured on the humans (stance < −10) while Shining-head is alive. Takes Neo Terra and Kepler, and grows in act 3. ~4% of runs. |
 | The Solar humans | major | the Earth Council | Sol |
 | The Hellborn | major | General Grönigen | Only in Code Red: they spawn at Kyndari and spread through gateways, dead ones included |
 | The demons | major | nobody | Only in Code Yellow: the gatecrash happens again at 3 random gate pairs and they spread fast |
 | The Tern Collective | major | the hivemind | Takes every Tern system when Tern discontent reaches 5. Not hostile; they just stop accepting the Overseer, the weakest of the Havi. ~24% of runs. |
-| The House of the Elephant | minor | Lady Idun the Giantess | Elephant Rock, a hidden asteroid port off the Ghor-Dum–Ur-Gor sublight lane |
+| The House of the Elephant | minor | Lady Idun the Giantess | Elephant Rock, a hidden asteroid port off the Ghor-Dhum–Ur-Gor sublight lane |
 | The Fuel Rats | minor | the guild | none |
 | Human pirates | minor | whoever won the last vote | none |
 
@@ -155,7 +159,7 @@ The galaxy image is generated by `tool/generate_galaxy.py`, a top-down barred sp
 - failing to protect the Bhrun: +1
 - losing the veto fight over the Træ Træ Tene gateway: +1
 
-**House of the Elephant.** You find Elephant Rock by flying the Ghor-Dum–Ur-Gor lane (the trumpeting mines show up on short-range radio) or through rumours at stations. On every arrival the minefield stops you. Your humans can talk you in if they like you enough. Forcing your way through makes the House your enemy, and their gunships will hunt you until you pay for the damage. Once welcomed, the port sells repairs, buys Hell salvage and has crew.
+**House of the Elephant.** You find Elephant Rock by flying the Ghor-Dhum–Ur-Gor lane (the trumpeting mines show up on short-range radio) or through rumours at stations. On every arrival the minefield stops you. Your humans can talk you in if they like you enough. Forcing your way through makes the House your enemy, and their gunships will hunt you until you pay for the damage. Once welcomed, the port sells repairs, buys Hell salvage and has crew.
 
 **Fuel Rats.** See Fuel below. They also offer repairs when your hull is at 30% or below.
 

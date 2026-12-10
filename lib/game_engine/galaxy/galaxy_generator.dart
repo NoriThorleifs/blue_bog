@@ -18,11 +18,11 @@ class GalaxyGenerationError extends Error {
 ///
 /// Act 1: the Center has three working gateways plus a dead one to
 /// Træ Træ Tene. Kepler's only gateway goes to Bhrun-Gai, Bhrun-Gai's two go
-/// to Kepler and Ghor-Dum, and Ghor-Dum has one more to somewhere random,
+/// to Kepler and Ghor-Dhum, and Ghor-Dhum has one more to somewhere random,
 /// never more than two jumps from the Center. Neo Terra (sublight from
-/// Orcha) and Ur-Gor (sublight from Ghor-Dum) have no gateways.
+/// Orcha) and Ur-Gor (sublight from Ghor-Dhum) have no gateways.
 ///
-/// Act 2: Træ Træ Tene's network includes Úlamora, with Úlaval at sublight.
+/// Act 2: Træ Træ Tene's network includes Úlamora, with Úlavan at sublight.
 ///
 /// Act 3: Kyndari's network has a working gateway to Sol, which is at
 /// sublight from Kepler. Dead gateways link the act 2 and act 3 networks so

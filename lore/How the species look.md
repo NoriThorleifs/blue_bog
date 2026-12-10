@@ -123,7 +123,7 @@ Each species has three parts:
 - Just humans.
 - Humans give genders to things that don't have them: Mister Jay is "he" to them, though he's a nanobot swarm.
 - Their icon would be something along the lines of the Vitruvian Man.
-- Humans who grow up in low gravity grow taller and lankier. The story's humans haven't been out of the Promethius long enough for that: its centrifuge habitat pulls 1 G. (The Hellborn, changed by millennia in Hell, are the exception.)
+- Humans who grow up in low gravity grow taller and lankier. The story's humans haven't been out of the Progenitus long enough for that: its centrifuge habitat pulls 1 G. (The "triple gravity" in [[introduction]] is triple the observer's own world's gravity. The lore's narrators are never human: humans are always seen through alien eyes.) (The Hellborn, changed by millennia in Hell, are the exception.)
 
 **Concept art:** none yet.
 

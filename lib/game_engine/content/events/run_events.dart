@@ -11,12 +11,12 @@ final runEvents = <GameEvent>[
     title: 'Captain\'s log, turn one',
     triggers: const {Trigger.queued},
     text:
-        'A battered colony ship called the Promethius crawled into the '
+        'A battered colony ship called the Progenitus crawled into the '
         'Kepler system at sublight, carrying a species nobody had heard of. '
         'Humans. They say they flew for six thousand years from a dying sun. '
         'The council at the Center has been arguing about what to do with '
         'them ever since.\n\n'
-        'Meanwhile they live aboard the Promethius and at Orcha Station on '
+        'Meanwhile they live aboard the Progenitus and at Orcha Station on '
         'temporary permits, and nobody will let them land. The council\'s '
         'compromise: each species elects one captain to take a colony of '
         'humans aboard. Your people elected you.\n\n'
@@ -118,7 +118,7 @@ final runEvents = <GameEvent>[
         'A short burst is moving through every gateway pipe in the network, '
         'one word repeated three times.\n\n'
         'Your humans tell you, with no expression at all, that the '
-        'Promethius was never a colony ship. Its whole history was made up. '
+        'Progenitus was never a colony ship. Its whole history was made up. '
         'Its captain carried four codes, one for each way the Republic '
         'might treat them. One of them has just been sent.',
     choices: [

@@ -111,7 +111,7 @@ Lore: every lore note goes in `lore/`. From a file outside it, link with the pat
 - `Game design - map and story.md`: map rules, story beats, HR, Hell, endings, factions, settled lore, open questions.
 - `Combat and economy plan.md`: combat rules and balance numbers, economy, decisions made, build status.
 
-The lore notes in `lore/` (`outline.md`, species, places) are the author's canon. Ask before contradicting them. How each species looks, with its concept art and open questions, is in `lore/How the species look.md`: follow it for any species art or description. Spellings in use: Promethius (the colony ship), Orcha Station, Ghor-Dum, Træ Træ Tene, Úlaval, Lady Idun the Giantess (House of the Elephant).
+The lore notes in `lore/` (`outline.md`, species, places) are the author's canon. Ask before contradicting them. How each species looks, with its concept art and open questions, is in `lore/How the species look.md`: follow it for any species art or description. Spellings in use: Progenitus (the colony ship), Orcha Station, Ghor-Dhum, Træ Træ Tene, Úlavan, Lady Idun the Giantess (House of the Elephant).
 
 ## Systems at a glance
 

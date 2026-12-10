@@ -84,7 +84,7 @@ final storyBeats = <StoryBeat>[
     ],
     outcomes: const [
       Outcome(
-        'Due to what the humans call a misunderstanding, the Promethius '
+        'Due to what the humans call a misunderstanding, the Progenitus '
         'has landed its colonists on Kepler\'s surface. The observation '
         'station is apoplectic. Census figures from the new colony are '
         'suspiciously small.',
@@ -164,7 +164,7 @@ final storyBeats = <StoryBeat>[
         'The Gor have massed their fleet at the Bhrun-Gai gateway. The '
         'Bhrun are preparing to appease them. Five human ships have '
         'arrived, uninvited, and announced that they are going to help. '
-        'Travel through the Ghor-Dum pipe is not recommended.',
+        'Travel through the Ghor-Dhum pipe is not recommended.',
       ),
     ],
     localEvent: (

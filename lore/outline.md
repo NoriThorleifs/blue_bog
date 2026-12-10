@@ -13,15 +13,15 @@ In an effort to boost efficiency, a Havi scientist creates the first ternary nan
 The Havi create a gateway to Kepler-452b due to the possibility of a new minor race or a new colony to settle that can support organic life. The system is named *Havi name for Kepler system*. They deem the world to have a gravitational pull too strong to be practical for production or permanent settlement. An observation station is constructed to observe the planet's natural evolution and growth of organic life. Only scientists are allowed to enter the system until the end of time or when the creatures on the planet either go into space or contact the observation station.
 
 
-The Havi civil war starts. *Insert reason for civil war here*
+The Havi civil war starts. *Insert reason for civil war here* (tentatively the uploaded Havi against the concrete Havi who kept their bodies, but that's close to Endless Space 2, so still undecided)
 
-The unfortunates, led by the eldest one, decide that they want to create their own gateway without the supervision of the Havi. This creates a gateway between Kyndari and Sol. 
+The unfortunates, led by the eldest one, decide that they want to create their own gateway without the supervision of the Havi, to prove they can do it without being treated like babies. This creates a gateway between Kyndari and Sol. 
 
 During the time when this pipe is open, the unfortunates visit earth and collect biological samples, but they fail to follow all their first visit protocols, leaving behind some technology.
 
-The gateway's pipe collapses. The eldest one decides that the best course of action is to sweep it under the rug and seal the gateway portal in Kyndari. This leaves Sol with a one way gateway to Hell. This gateway begins to suck matter from Hell before it is naturally sealed by a large demon. The matter ejected from Hell becomes the centaur 10199 Chariklo and Pluto. The gateway is located outside the Kupier belt but is invisible, but the gravitational forces of the other side of the gate are still expressed on the other side. The gateway is known as "planet X" when humans first gain instruments powerful enough to measure the effects it has on celestial bodies around it.
+The gateway's pipe collapses. The eldest one decides that the best course of action is to sweep it under the rug and seal the gateway portal in Kyndari. This leaves Sol with a one way gateway to Hell. This gateway begins to suck matter from Hell before it is naturally sealed by a large demon. The matter ejected from Hell becomes the centaur 10199 Chariklo and Pluto. The gateway is located outside the Kupier belt but is invisible, but the gravitational forces of the other side of the gate are still expressed on the other side. The gateway is known as "planet X" when humans first gain instruments powerful enough to measure the effects it has on celestial bodies around it. (Pluto and Chariklo being billions of years old is pinned for later.)
 
-Using the samples collected on earth, the unfortunates help the Havi create the consumers. The Havi do not question where the samples came from.
+The unfortunates present samples of terran cockroaches to their masters as a form of appeasement, without a good explanation of where they came from. The Havi do not question it. When tensions rise before the civil war, the uploaded Havi begin a top secret program with the samples that results in the consumers.
 
 The main hive of the consumers is engineered by sacrificing the agricultural world *Original name of Neo Terra* because its high gravity had made it impractical to use it for other kinds of exports and the environment suited the consumers well. The shining-head supercomputer aids in manipulating the consumers to never burrow too far into the earth around it and helps out with speeding up their natural evolution into biological super weapons.
 
@@ -40,10 +40,14 @@ After a scientific breakthrough, the humans are now able to construct ships and 
 
 The demons realize that they need to get away from the humans, the Demon lords search for ways to get their people to safety while they find a way to resist the human aggressors.
 
-The demon lord Satan breaks the seal on the gateway to Kyndari. The demons invade and grow stronger on this planet. Satan returns to hell and tells the other lords about his victory. This causes the lords of Hell to break their long standing vow to not interfere with the Havi and begin to break the gateway pipes and invade the other dimension's worlds for resources. This causes the gatecrash to happen.
+Even in Hell, the Havi's power is unrivalled. When the Havi went to conquer a new dimension, the local lords of Hell were told not to go there, and they vowed not to.
+
+Pushed by the human invasion and facing an existential threat, the demon lord Satan gets desperate and breaks the seals at the Zirmai pipe. The demons stream through into Kyndari and grow stronger on this planet. Satan returns to hell and tells the other lords about his victory. Once one lord has broken the vow, the rest follow suit, breaking the gateway pipes and invading the other dimension's worlds for resources. This causes the gatecrash to happen.
 
 The gatecrash devastates the entire connected galaxy. The unfortunates lose their cradle world. Multiple gates are destroyed by the Havi to prevent the demons from spreading.
 Multiple systems are left completely isolated by the gatecrash and some pockets are left with only a few systems connected to each other.
+
+Between the civil war and the gatecrash, only a few Havi are left. The concrete Havi won the civil war, but it was a pyrrhic victory, and they never knew that Shining-head was still alive or where it was. Shining-head is the only uploaded Havi remaining. A few concrete Havi remain, cut off in other pockets of the galaxy. The Mourner is the only Havi left behind in Hell, and is far more powerful than the others.
 
 The largest system of interconnected gateways forms the galactic republic. The only Havi left in the galactic republic was the overseer of the space station "Center of interstellar tourism". This station is renamed "The Center" and made capital of the republic and the heart of interstellar politics. The overseer remains the highest power in the republic but limits themself to denial powers so that they don't need to deal with legislative, judicial, and executive powers and the pressure from the minor races that would stem from having to still have a supreme leader.
 
@@ -53,13 +57,15 @@ Shining-head loses its mind from loneliness and starts sending Consumer strike t
 The republic does its best to rebuild, but the Havi intentionally kept gate building technology away from them and the unfortunates don't want to admit that they were the ones who built all the gateways because of their shame from building the Sol gateway. The Unfortunates still think the gatecrash is their own fault, but the others don't know what caused it. Repairing the gates that were disabled is too risky as nobody even knows if the gatecrash is still an ongoing event.
 
 Consumers start appearing out of nowhere in republic territory and attacking space stations and planets. The minor races have no idea how to handle the situation. 
+How they get there: Shining-head, using its infinite intelligence, designs, launches and plans ships carrying frozen Consumer eggs on five-year collision courses. They slam into the most populated and least armoured parts of their targets, and mature Consumers come out.
 The Gor starts to develop anti-consumer weapons and soldiers. The other minor races see this as a preparation for war in order to take over the rest of the galaxy.
 Multiple races band together to beat Gor into submission and demilitarize. Two systems are forced to become neutral systems of the republic.
 Tension rises in the republic due to inaction regarding the Consumer threat.
+The Gor quietly rearm anyway: they say they're making tractors when they're making tanks. Nobody who cares is in a position to call them out because of politics, and the Bhrun are too slow to doubt anything.
 
 The Humans make their way into Satan's domain. Satan wages a brutal last stand against the humans using the materials they had scavenged from the vacuum dimension during the gatecrash.
 Satan is defeated. In order to convince the humans to spare his life, he tells them about the gateways and reveals how the Havi constructed gates and were able to go between the dimensions at will. 
-Humans find the gateway to Kyndari. The demons had long already stripped the world of all materials that they saw as useful, leaving behind the inorganic matter on the world. There they find a map of the gateways prior to the gatecrash. 
+Humans find the gateway to Kyndari. After conquering the region of Hell between the two gates, they restore the pipe from Sol to Kyndari. The demons had long already stripped the world of all materials that they saw as useful, leaving behind the inorganic matter on the world. There they find a map of the gateways prior to the gatecrash, and learn the Unfortunates' iconography, which ends up in human sci-fi stories about aliens. 
 
 After learning the existence of the republic, the Hellborn Human Empire decides to play the long con. A ship is constructed based on patterns and technology available during the first expansion of the solar system that is designed for interstellar travel to the nearest theoretically habitable exoplanet. 
 
@@ -76,9 +82,9 @@ The codes are as follows:
 
 The observation station in *Havi name for Kepler system* detects an incoming ship headed for them. They first think it's a Consumer attack and raise all alarms. They then realize it's a completely new race that's appeared out of the blue. [[introduction]]
 
-The Tern Tjí-li-la-jei physically intercepts the Human colony ship Progenitor and boards it to learn the human language in preparation for the arrival of the emissary.
+The Tern Tjí-li-la-jei physically intercepts the Human colony ship Progenitus and boards it to learn the human language in preparation for the arrival of the emissary.
 
-The emissary warps directly onto the Progenitor to make a formal first contact with the Humans.
+The emissary warps directly onto the Progenitus to make a formal first contact with the Humans.
 
 The humans make their wishes clear they come in peace and have traveled for 6005 years to this distant planet using sub-light speed the whole way. They want to colonize the planet they came all this way for, and the planet isn't colonized by anyone else.
 
@@ -86,11 +92,11 @@ The Republic begins debating whether or not to allow the humans to settle. This 
 
 When the humans arrive, the Unfortunates avoid all contact with them because they realize that they're from the doomed world that had a one way gate to hell. The eldest one fears that if people find out that they visited their world already, it will lead to the republic figuring out that he caused the gatecrash. 
 The eldest one knows the Human story about their sun blowing up is bullshit, but he can't call them out.
-The humans know the unfortunate ones have visited them before, because the Progenitus database included the alien artifacts that included their insignia. The humans can't confront them about this information because they need the Unfortunates to admit it themselves.
+The humans know the unfortunate ones have visited them before, because the Progenitus database included the alien artifacts that included their insignia, and sci-fi stories about aliens that use their iconography. Those stories were never scrubbed from the database. The humans know it can't be a coincidence. The humans can't confront them about this information because they need the Unfortunates to admit it themselves.
 
-The humans are allowed to set up a temporary residence in Ochra while the council tries to make a decision [[railing-safety-standards]], but the discussion is constantly being dragged out and delayed. During this time, the Humans integrate freely with other races and become increasingly important to most of the minor races. Their biggest friends are the Tern, but they're friendly with anyone that likes math. [[explaining-ternary]]  [[ternary-system]]
+The humans are allowed to set up a temporary residence in Orcha while the council tries to make a decision [[railing-safety-standards]], but the discussion is constantly being dragged out and delayed. During this time, the Humans integrate freely with other races and become increasingly important to most of the minor races. Their biggest friends are the Tern, but they're friendly with anyone that likes math. [[explaining-ternary]]  [[ternary-system]]
 
-Ochra is attacked by the Consumers.  [[Raid at Orcha station.md]] The Humans are surprisingly effective at killing Consumers. Most of the minor races are now scared of humans as a military power. [[the-helmet]] The overseer sees the potential in using the Humans to clean up the Consumers.
+Orcha is attacked by the Consumers.  [[Raid at Orcha station.md]] The Humans are surprisingly effective at killing Consumers. Most of the minor races are now scared of humans as a military power. [[the-helmet]] The overseer sees the potential in using the Humans to clean up the Consumers.
 
 The location of the Consumer main hive in *Original name of Neo Terra* is discovered by the republic. Early scouting missions reveal that the planet is thoroughly infested and guarded by a shipbuilding gantry and several ships.
 
@@ -98,7 +104,7 @@ Nobody has the capability to send an army big enough to take the planet without 
 
 A lot of useless plans and arguments are made. The overseer proposes that the humans be offered ownership of *Original name of Neo Terra* in exchange for them dealing with the Consumers and clearing them out of the world. The Humans accept, despite having absolutely no available ships and no military. The Humans use this as leverage to speed up the decision to give them the settlement on Kepler.
 
-Due to a misunderstanding, the colonists in the progenitor touch down to the surface of Kepler, establishing the first terrestrial human colony. This creates a lot of political debates. There was no misunderstanding, the captain just lost his patience with interstellar politics and knew they would eventually get away with it.
+Due to a misunderstanding, the colonists in the Progenitus touch down to the surface of Kepler, establishing the first terrestrial human colony. This creates a lot of political debates. There was no misunderstanding, the captain just lost his patience with interstellar politics and knew they would eventually get away with it.
 Humans start to reproduce quickly to prepare for the coming war for the planet they've ambitiously named Neo Terra. The humans fake demographics and keep most of their colony underground on Kepler.
 
 Humans begin the war for Neo Terra. A distraction fleet is sent to a neighboring system to lure the Consumer armada away. The main human fleet is able to take over the ship building gantry and ships. Multiple Consumer ships are destroyed in the battle. Space mines are placed all around Neo Terra in preparation for the Consumer armada returning. The armada never returns.
@@ -124,4 +130,4 @@ The human leader *name of human female protagonist* is a psycher and blind. She 
 The main station of shining-head is revealed to be somewhere 12 km below the surface. The capital city is built on top of it. The humans had tried digging down to see if they could find out more about it, but shining-head had threatened to blow up the planet's core and killing everyone. The humans don't feel like sharing their new home world with this psycho AI.
 
 The overseer teleports themself and the republican representatives and *name of human female protagonist* to the core of shining-head, calling its bluff. 
-After the overseer kills shining-head in an epic duel of wits, *name of human female protagonist* decides that she is going to set the galaxy free by killing the last Havi. She uses her psychic abilities to warp all of them to the Weeper's domain. Here it is revealed that the Weeper's planet is the Havi home world. The overseer is pulled into the black hole. *name of human female protagonist* is able to get herself and the counselors out by asking the Weeper politely. They hitch a ride with the first Republican ship to see the Weeper, this ship contains the ancestor of *name of human female protagonist*. This creates a bootstrap paradox.
+After the overseer kills shining-head in an epic duel of wits, *name of human female protagonist* decides that she is going to set the galaxy free by killing the last Havi. She uses her psychic abilities to warp all of them to the Mourner's domain. (The author's original idea: Shining-head helps the humans warp there once they're close enough to it. The psychic thread is still being mulled.) Here it is revealed that the Mourner's planet is the Havi home world. The overseer is pulled into the black hole. *name of human female protagonist* is able to get herself and the counselors out by asking the Mourner politely. Hell's time takes her back to one of the humans' first forays into Hell, where a crew has run into the Mourner, and she tells them to simply ask it for help. That crew's story of how to survive the Mourner is the one she grew up with: the information came from herself. This creates a bootstrap paradox.

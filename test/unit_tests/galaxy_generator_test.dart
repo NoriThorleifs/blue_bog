@@ -47,7 +47,7 @@ void main() {
     },
   );
 
-  test('Kepler, Bhrun-Gai and Ghor-Dum have their fixed gateways', () {
+  test('Kepler, Bhrun-Gai and Ghor-Dhum have their fixed gateways', () {
     for (final g in galaxies) {
       expect(allNeighbours(g, Sys.kepler), {Sys.bhrunGai});
       expect(allNeighbours(g, Sys.bhrunGai), {Sys.kepler, Sys.ghorDum});
@@ -162,7 +162,7 @@ void main() {
     }
   });
 
-  test('Ghor-Dum is at most two jumps from the Center', () {
+  test('Ghor-Dhum is at most two jumps from the Center', () {
     for (final g in galaxies) {
       final dist = {Sys.center: 0};
       final queue = [Sys.center];
@@ -266,7 +266,7 @@ void main() {
     });
   });
 
-  test('Elephant Rock hides off the Ghor-Dum to Ur-Gor sublight lane', () {
+  test('Elephant Rock hides off the Ghor-Dhum to Ur-Gor sublight lane', () {
     for (final g in galaxies) {
       expect(g.gatewaysOf(Sys.elephantHq), isEmpty);
       final lane = g.lanesOf(Sys.elephantHq).single;
