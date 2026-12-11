@@ -103,6 +103,7 @@ class BrawlState {
     this.twentySeven,
     this.blackjack,
     this.lost = false,
+    this.ending,
     this.humans = const HumanResources(count: 0, loyalty: 50, drift: 0),
     this.retired = false,
     this.inTransit = false,
@@ -157,6 +158,9 @@ class BrawlState {
   /// The hand of blackjack on the table, in progress or just finished.
   Blackjack? blackjack;
   bool lost;
+
+  /// How a [lost] brawl ended, if not with the ship breaking apart.
+  BrawlEnding? ending;
 
   /// The human colony aboard.
   HumanResources humans;
@@ -265,6 +269,7 @@ class BrawlState {
     twentySeven: twentySeven,
     blackjack: blackjack,
     lost: lost,
+    ending: ending,
     humans: humans,
     retired: retired,
     inTransit: inTransit,

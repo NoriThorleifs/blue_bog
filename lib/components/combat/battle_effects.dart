@@ -46,6 +46,7 @@ class BattleEffects extends CustomPainter {
   final List<int> maxShield;
 
   static const _shieldColour = Color(0xFF7FA8FF);
+  static const _wardColour = Color(0xFFFFD27F);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -55,6 +56,7 @@ class BattleEffects extends CustomPainter {
     final now = record.result.at(min(time, record.result.seconds));
     for (var side = 0; side < 2; side++) {
       _shield(canvas, geo[side], side, now.shield[side]);
+      _ward(canvas, geo[side], side);
       _drones(canvas, geo[side], now.drones[side]);
     }
     for (final (i, e) in record.result.events.indexed) {
@@ -125,6 +127,47 @@ class BattleEffects extends CustomPainter {
             alpha: (0.25 + 0.5 * full + 0.4 * pulse).clamp(0, 1),
           )
           ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4),
+      );
+  }
+
+  /// A ward, while it's up: a hard gold shell that flares when it goes up
+  /// and fades as it runs out.
+  void _ward(Canvas canvas, _Ship ship, int side) {
+    final slots = side == 0 ? record.player.slots : record.enemy.slots;
+    final seconds = slots
+        .whereType<String>()
+        .map((id) => equipmentById(id).ward)
+        .fold(0.0, max);
+    if (seconds <= 0) return;
+    final up = record.result.events
+        .where(
+          (e) =>
+              e.side == side &&
+              e.kind == CombatEventKind.wardUp &&
+              e.time <= time,
+        )
+        .lastOrNull;
+    if (up == null) return;
+    final age = time - up.time;
+    if (age > seconds) return;
+    final left = 1 - age / seconds;
+    final flare = max(0.0, 1 - age / 0.3);
+    final path = ship.bubble;
+    canvas
+      ..drawPath(
+        path,
+        Paint()..color = _wardColour.withValues(alpha: 0.05 + 0.1 * left),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 + 3 * flare
+          ..strokeJoin = StrokeJoin.round
+          ..color = _wardColour.withValues(
+            alpha: (0.35 + 0.5 * left + 0.3 * flare).clamp(0, 1),
+          )
+          ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 5),
       );
   }
 
@@ -288,6 +331,16 @@ class BattleEffects extends CustomPainter {
         paintRail(canvas, edge, edge + away * 1.5, age - 0.03, faint: true);
         paintRings(canvas, edge, _shieldColour, age, 0.3, target.width * 0.08);
         paintNumber(canvas, edge, 'deflected', _shieldColour, age, small: true);
+      case CombatEventKind.warded:
+        // The shot stops dead on the ward's shell, just outside the ship.
+        final towards = from - target.centre;
+        final edge =
+            target.centre + towards / towards.distance * target.width * 0.36;
+        paintBeam(canvas, from, edge, colour, age, width: 2);
+        paintRings(canvas, edge, _wardColour, age, 0.3, target.width * 0.07);
+        paintNumber(canvas, edge, 'warded', _wardColour, age, small: true);
+      case CombatEventKind.wardUp:
+        break; // Drawn by [_ward].
       case CombatEventKind.boarded:
         break; // Drawn over everything by [_ending].
       case CombatEventKind.shieldsCharged || CombatEventKind.jamsReady:

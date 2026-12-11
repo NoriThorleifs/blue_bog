@@ -176,10 +176,11 @@ List<Widget> guideWorld() => [
       GuideBullets([
         'Hell Brandy sells well, or use it on a card (Ship tab: tap it, Use, '
             'tap a glowing card) to make that card Hellish.',
-        'Hellish cards work with Hell\'s rarest prize, the Hell Clock: '
-            'everything starts half charged, and every other Hellish card '
-            'fires the moment a fight begins. There is one per brawl, if '
-            'you can find it.',
+        'Hellish cards work with Hell\'s rarest prize, the Hell Clock. It '
+            'does nothing for anything else, but every other Hellish card '
+            'fires the moment a fight begins, starts half charged, and fires '
+            'half again as often. There is one per brawl, if you can find '
+            'it.',
         'Hell\'s clocks don\'t agree with ours. When you get out, the galaxy '
             'may be a few fights older or younger than you left it.',
         'Some things in Hell are better asked than fought.',

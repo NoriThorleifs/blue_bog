@@ -218,79 +218,87 @@ final brawlHellEvents = <BrawlEvent>[
     ],
   ),
   // The Mourner is the last Havi left in Hell, holding its dead home world
-  // at the lip of the black hole that killed it. It doesn't want pity. Ask
-  // it politely and it moves you out of harm's way.
+  // at the lip of the black hole that killed it. It is neither kind nor
+  // cruel. It does exactly what it is politely asked, one thing, and
+  // nothing more; it does not save anyone from their own choices.
   BrawlEvent(
     id: 'hell_mourner',
     title: 'The Mourner',
     hell: true,
-    condition: (s) =>
-        s.hellTurns >= 2 &&
-        !s.flags.contains(metMourner) &&
-        !s.flags.contains(hasHellClock),
+    condition: (s) => s.hellTurns >= 2 && !s.flags.contains(metMourner),
     weight: (s) => 0.4 + 0.3 * s.hellTurns,
     text:
         'A planet hangs at the lip of a black hole. Something vast and '
         'unknowable holds it there, forever pulling it back from the brink '
-        'and never quite far enough. You are falling toward the same '
-        'brink.\n\n'
+        'and never quite far enough. Other things circle with it, held with '
+        'the same care: the hulls of ships, a moon\'s worth of stone, and '
+        'somewhere among them a brass clock, ticking backwards. You are '
+        'falling toward the same brink.\n\n'
         'It turns its attention on you. It is old, and it is grieving, and '
-        'it has seen your kind of ship before.',
-    choices: const [
-      Choice('Ask it, politely, for the way home', [
+        'it has seen your kind of ship before. It is not kind, and it is '
+        'not cruel. Ask it properly and it will do one thing for you.',
+    choices: [
+      const Choice(
+        'Ask it, politely, for the way home',
+        consequence: 'You leave Hell, unharmed. Nothing else.',
+        [
+          Outcome(
+            'It considers you for a long time. Then the black hole lets go '
+            'of your ship, and the stars that come back are ordinary ones. '
+            'By then its attention is on its world again.',
+            effects: [SetFlag(metMourner), LeaveHell(), NoFight()],
+          ),
+        ],
+      ),
+      Choice(
+        'Ask it, politely, for the clock',
+        consequence:
+            'You gain the Hell Clock and stay in Hell. Climbing out of the '
+            'black hole\'s pull costs $_climbOut hull.',
+        const [
+          Outcome(
+            'It finds this a strange thing to want, and gives it to you all '
+            'the same. The clock drifts out of the orbit it was held in and '
+            'settles into your hold, ticking backwards.\n\n'
+            'Then the Mourner turns back to its world, and stops holding '
+            'you too. The engines scream at full burn all the way up the '
+            'black hole\'s slope, and you are still in Hell at the top of '
+            'it.',
+            effects: [
+              GainCards(['hell_clock'], force: true),
+              SetFlag(metMourner),
+              SetFlag(hasHellClock),
+              HullChange(-_climbOut, lethal: false),
+            ],
+          ),
+        ],
+        available: (s) => !s.flags.contains(hasHellClock),
+      ),
+      const Choice('Open fire', consequence: 'This ends your brawl.', [
         Outcome(
-          'It considers you for a long time. Then the black hole lets go '
-          'of your ship, and something small and heavy is pressed into '
-          'your hold: a brass clock ticking backwards, set into a greasy '
-          'black stone ball with a hole in the world at its centre. For '
-          'your trouble.\n\n'
-          'When the stars come back they are ordinary ones.',
-          effects: [
-            GainCards(['hell_clock'], force: true),
-            SetFlag(metMourner),
-            SetFlag(hasHellClock),
-            LeaveHell(),
-            NoFight(),
-          ],
-        ),
-      ]),
-      Choice('Tell it you understand its loss', [
-        Outcome(
-          'It does not want your pity. It lets you know this at length, '
-          'and your hull lets you know too.\n\n'
-          'Then, as if remembering its manners, it gives you something '
-          'anyway: a brass clock ticking backwards, set into a greasy black '
-          'stone ball. It sets you down somewhere safe.',
-          effects: [
-            HullChange(-120, lethal: false),
-            GainCards(['hell_clock'], force: true),
-            SetFlag(metMourner),
-            SetFlag(hasHellClock),
-            LeaveHell(),
-            NoFight(),
-          ],
-        ),
-      ]),
-      Choice('Open fire', [
-        Outcome(
-          'It does not notice. The black hole does: it is a long time '
-          'before your ship stops screaming.\n\n'
-          'When it is over, the Mourner is setting you down somewhere '
-          'safe, as gently as it holds its world. There is a clock in your '
-          'hold that was not there before, ticking backwards inside a '
-          'greasy black stone ball.',
-          effects: [
-            HullChange(-250, lethal: false),
-            GainCards(['hell_clock'], force: true),
-            SetFlag(metMourner),
-            SetFlag(hasHellClock),
-            LeaveHell(),
-            NoFight(),
-          ],
+          'It does not notice. The black hole does.',
+          effects: [EndBrawl(_fallen)],
         ),
       ]),
     ],
   ),
 ];
+
+/// Hull it takes to climb out of the black hole's pull after asking the
+/// Mourner for the clock.
+const _climbOut = 60;
+
+/// The brawl's end for a captain who fires on the Mourner.
+const _fallen = BrawlEnding(
+  title: 'Fallen',
+  art: 'hell_mourner',
+  text:
+      'Your guns do nothing to the Mourner. It does not notice them, and it '
+      'does not stop you, and it does not hold you back from the brink '
+      'either. No one asked it to.\n\n'
+      'The black hole takes its time. From inside the ship the fall lasts a '
+      'few minutes. Outside, the galaxy grows old and goes dark, and the '
+      'clocks on the bridge stop disagreeing at last.',
+);
 
 const _herald = Fight(demon: heraldDemon, tractorBeam: true, scrap: 2);

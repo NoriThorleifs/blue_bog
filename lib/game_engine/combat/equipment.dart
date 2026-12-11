@@ -172,15 +172,32 @@ enum BoostScope {
 }
 
 /// Makes other equipment charge faster.
+///
+/// A triangle boost cuts the time a card takes to charge, and triangle
+/// boosts add up: two 45% boosts leave a card 10% of its charge time, so a
+/// triangle built around one card can spam it. A ship-wide boost is a fire
+/// rate instead, and ship-wide boosts add up as fire rates: +15% and +30%
+/// make a card fire 45% more often. That keeps cards that reach every
+/// slot from multiplying with everything else.
 class ChargeBoost {
-  const ChargeBoost(this.scope, this.percent, {this.only, this.maxDamage});
+  const ChargeBoost(
+    this.scope,
+    this.percent, {
+    this.only,
+    this.maxDamage,
+    this.tag,
+  });
   final BoostScope scope;
 
-  /// Cooldown reduction, in percent.
+  /// In a triangle, how much less time the card takes to charge, in
+  /// percent; ship-wide, how much more often it fires.
   final int percent;
 
   /// If set, only equipment whose action is this type.
   final Type? only;
+
+  /// If set, only cards with this tag, like the Hell Clock's Hellish cards.
+  final CardTag? tag;
 
   /// If set, only weapons dealing at most this much damage: small missiles
   /// arm faster than big ones.
@@ -525,6 +542,8 @@ class Equipment {
     this.tags = const {},
     this.awakens,
     this.headStart = 0,
+    this.headStartTag,
+    this.ward = 0,
     this.grantsTag,
     this.shopOdds = 1,
     this.perks = const [],
@@ -590,6 +609,14 @@ class Equipment {
   /// Every card on the ship starts each fight this far charged, 0 to 1.
   final double headStart;
 
+  /// If set, the [headStart] reaches only cards with this tag.
+  final CardTag? headStartTag;
+
+  /// Seconds a ward stays up once a hit has got through to the hull. While
+  /// it's up, every hit is blocked. Big guns get through it; spam doesn't.
+  /// Only enemy ships carry one.
+  final double ward;
+
   /// Can be used up to give another card this tag.
   final CardTag? grantsTag;
 
@@ -654,6 +681,8 @@ class Equipment {
     tags: tags ?? this.tags,
     awakens: awakens,
     headStart: headStart,
+    headStartTag: headStartTag,
+    ward: ward,
     grantsTag: grantsTag,
     shopOdds: shopOdds,
     perks: perks,
@@ -735,11 +764,11 @@ class Equipment {
         '${switch (b.only) {
               const (FireMissile) => 'Missiles',
               const (ChargeShields) => 'Shield generators',
+              _ when b.tag != null => 'Every other ${b.tag!.label} card',
               _ => b.scope == BoostScope.triangle ? 'Cards' : 'Every other card',
             }}'
             '${b.maxDamage != null ? ' of ${b.maxDamage} damage or less' : ''}'
-            '${b.scope == BoostScope.triangle ? ' in this triangle' : ''}'
-            ' charge ${b.percent}% faster',
+            '${b.scope == BoostScope.triangle ? ' in this triangle charge ${b.percent}% faster' : ' fires ${b.percent}% more often'}',
       if (housing != 0) 'Houses $housing humans',
       if (hospital != 0)
         'More babies born and grown: +${_percent(min(hospital * birthsPerHospital, maxHospitalBirths))}% '
@@ -755,7 +784,11 @@ class Equipment {
       if (fuel != 0) '+$fuel fuel capacity',
       if (hold != 0) '+$hold cargo hold',
       if (headStart != 0 && perk<Primed>() == null)
-        'Every card starts each fight ${(headStart * 100).round()}% charged',
+        '${headStartTag == null ? 'Every card' : 'Every ${headStartTag!.label} card'} '
+            'starts each fight ${(headStart * 100).round()}% charged',
+      if (ward != 0)
+        'Ward: once a hit gets through to the hull, blocks every hit for '
+            '${_secs(ward)}',
       if (awakens case final tag?)
         'At the start of each fight, every other ${tag.label} card fires '
             'once',

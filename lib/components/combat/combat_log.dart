@@ -64,6 +64,8 @@ class CombatLog extends StatelessWidget {
           CombatEventKind.railHit => '$who: $card slams home for ${e.value}',
           CombatEventKind.railDeflected =>
             '$who: $card glances off the shields',
+          CombatEventKind.warded => '$who: $card is stopped by the ward',
+          CombatEventKind.wardUp => '$who: $card goes up',
           CombatEventKind.boarded =>
             '$who: $card fires. Nobody is aboard ${e.side == 0 ? record.enemyName : 'your ship'}',
         };

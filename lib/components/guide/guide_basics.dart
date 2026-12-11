@@ -57,8 +57,10 @@ List<Widget> guideBasics() => [
       ),
       const GuideText(
         'Where a card sits matters: boosters like Fire Control only speed up '
-        'the cards in their own small triangle. A few, like the Capacitor '
-        'Bank, help the whole ship. Boosts stack, and the only limit is that '
+        'the cards in their own small triangle, and they stack hard: two '
+        'big ones in one triangle can make a card fire many times as often. '
+        'A few, like the Capacitor Bank, help the whole ship, but only a '
+        'little, and ship-wide boosts simply add up. The only limit is that '
         'no card fires more than once a second. Ammunition runs out faster '
         'that way.',
       ),

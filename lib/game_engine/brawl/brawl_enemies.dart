@@ -156,6 +156,32 @@ final brawlPools = <List<EnemyTemplate>>[
   ],
 ];
 
+/// Ships that join the last pool from act [lateArrivalAct] on, when
+/// captains have had time to build engines that win on fire rate alone.
+final lateArrivals = <EnemyTemplate>[
+  // A Gor honour guard: its ward lets one blow through at a time, so a ship
+  // that fires everything it has spends most of it on the ward, while a
+  // few big guns get through it.
+  EnemyTemplate(
+    'Gor honour guard',
+    400,
+    CombatLoadout.of(
+      [
+        'gor_duelling_ward',
+        'missiles_1',
+        'quick_fuzes_1',
+        'laser_1',
+        'plating_1',
+        'flak_1',
+      ],
+      hold: ['missile_crate_1'],
+    ),
+  ),
+];
+
+/// The act from which [lateArrivals] can turn up.
+const lateArrivalAct = 3;
+
 /// The fight at which Satan comes for the captain. Beating him wins the
 /// brawl; after it, the fights go on for score and get steeply harder.
 const brawlFinalFight = 27;
@@ -176,9 +202,11 @@ int brawlAct(int round) {
 
 List<EnemyTemplate> _poolFor(int round) {
   final i = round - 1;
-  return brawlPools[i < _schedule.length
-      ? _schedule[i]
-      : brawlPools.length - 1];
+  if (i < _schedule.length) return brawlPools[_schedule[i]];
+  return [
+    ...brawlPools.last,
+    if (brawlAct(round) >= lateArrivalAct) ...lateArrivals,
+  ];
 }
 
 /// The enemy waiting at the end of fight [round] in the brawl with [seed].

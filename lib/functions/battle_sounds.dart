@@ -77,6 +77,10 @@ List<Cue> battleCues(FightRecord record) {
         cue(e.time + 0.03, Sfx.railGlance, target, 0.8);
       case CombatEventKind.boarded:
         cue(e.time, Sfx.boarded, null);
+      case CombatEventKind.warded:
+        cue(e.time, Sfx.shieldBlock, target, 0.5);
+      case CombatEventKind.wardUp:
+        cue(e.time, Sfx.shieldCharge, e.side, 0.7);
       case CombatEventKind.jamsReady:
         break;
     }

@@ -217,6 +217,87 @@ void main() {
     );
   });
 
+  test('ship-wide boosts add up as fire rates, not cuts', () {
+    // Two Havi Hearts: +30% fire rate, so a 5 s laser fires every 3.8 s,
+    // where two 15% cuts would have left 3.5 s.
+    final timers = cooldownSeconds(
+      const CombatLoadout([
+        'laser_1',
+        null,
+        null,
+        'capacitors_3',
+        null,
+        null,
+        'capacitors_3',
+        null,
+        null,
+      ]),
+    );
+    expect(timers[0], closeTo(5 / 1.3, 0.05));
+  });
+
+  test('triangle cuts come first, then the ship-wide fire rate', () {
+    // Two Targeting Suites leave 2 s; a Havi Heart then fires it 15% more
+    // often.
+    final timers = cooldownSeconds(
+      CombatLoadout.of([
+        'laser_1',
+        'fire_control_2',
+        'fire_control_2',
+        'capacitors_3',
+      ]),
+    );
+    expect(timers[0], closeTo(2 / 1.15, 0.05));
+  });
+
+  group('the duelling ward', () {
+    Combatant warded() => Combatant(
+      name: 'guard',
+      loadout: CombatLoadout.of(['gor_duelling_ward']),
+      baseHull: 100000,
+    );
+
+    test('a hit through to the hull puts it up, and it blocks the rest', () {
+      final r = fight(ship(['laser_1', 'laser_1', 'laser_1']), warded());
+      final atFive = r.events.where((e) => e.time == 5 && e.side == 0);
+      expect(atFive.map((e) => e.kind), [
+        CombatEventKind.laserHit,
+        CombatEventKind.warded,
+        CombatEventKind.warded,
+      ]);
+      expect(
+        r.events.where((e) => e.kind == CombatEventKind.wardUp && e.time == 5),
+        hasLength(1),
+      );
+    });
+
+    test('it drops after its time, and the next hit gets through', () {
+      // A laser every second against a 3 s ward: one hit every 3 s.
+      final r = fight(
+        ship(['laser_1', 'fire_control_3', 'fire_control_3']),
+        warded(),
+      );
+      final hits = [
+        for (final e in r.events)
+          if (e.kind == CombatEventKind.laserHit) e.time,
+      ];
+      expect(hits.take(3), [1, 4, 7]);
+    });
+
+    test('blocked missiles still use up their ammo', () {
+      final r = fight(
+        ship(['missiles_1', 'missiles_1'], hold: ['missile_crate_1']),
+        warded(),
+      );
+      final fired = r.events.where(
+        (e) =>
+            e.kind == CombatEventKind.missileHit ||
+            e.kind == CombatEventKind.warded,
+      );
+      expect(fired, hasLength(9));
+    });
+  });
+
   test('weapons without ammo do nothing', () {
     final r = fight(ship(['missiles_1']), target([]));
     expect(r.events.every((e) => e.kind == CombatEventKind.outOfAmmo), isTrue);

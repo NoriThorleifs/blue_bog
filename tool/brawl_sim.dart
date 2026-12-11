@@ -95,6 +95,8 @@ BrawlState play(Species species, int seed, {required bool diver}) {
     ];
     final pick = switch (event.id) {
       'chewer' => diver ? 1 : 0,
+      // Firing on the Mourner ends the brawl: no bot does that.
+      'hell_mourner' => engine.canChoose(s, 1) ? 1 : 0,
       _ when !diver => options.first,
       _ => options[rng.nextInt(options.length)],
     };

@@ -149,6 +149,30 @@ class StartDraft extends BrawlEffect {
   const StartDraft();
 }
 
+/// The brawl ends here, on [ending]'s own game-over screen rather than a
+/// wrecked ship's.
+class EndBrawl extends BrawlEffect {
+  const EndBrawl(this.ending);
+  final BrawlEnding ending;
+}
+
+/// A way for a brawl to end other than the ship breaking apart or the
+/// captain retiring.
+class BrawlEnding {
+  const BrawlEnding({
+    required this.title,
+    required this.text,
+    required this.art,
+  });
+
+  /// The game-over screen's heading.
+  final String title;
+  final String text;
+
+  /// The event whose picture the screen shows.
+  final String art;
+}
+
 class Outcome {
   const Outcome(this.text, {this.weight = 1, this.effects = const []});
   final String text;
@@ -157,9 +181,19 @@ class Outcome {
 }
 
 class Choice {
-  const Choice(this.label, this.outcomes, {this.available, this.shown});
+  const Choice(
+    this.label,
+    this.outcomes, {
+    this.available,
+    this.shown,
+    this.consequence,
+  });
   final String label;
   final List<Outcome> outcomes;
+
+  /// What picking this will do, spelled out under the label, for choices
+  /// whose stakes the captain should know before making them.
+  final String? consequence;
 
   /// Whether the captain can pick this. Shown greyed out when not.
   final bool Function(BrawlState)? available;

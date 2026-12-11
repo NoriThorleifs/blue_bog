@@ -82,6 +82,12 @@ enum CombatEventKind {
   jamsReady,
   teleportJammed,
 
+  /// A hit the enemy's ward stopped. See [Equipment.ward].
+  warded,
+
+  /// A hit got through to the hull, and this ship's ward went up.
+  wardUp,
+
   /// Value is the damage.
   railHit,
 
@@ -299,11 +305,11 @@ class _Side {
     ];
     cooldowns = [for (var i = 0; i < 9; i++) _cooldownTicks(i)];
     boosts = [for (var i = 0; i < 9; i++) _damageBoost(i)];
-    final headStart = all.fold(0.0, (t, e) => max(t, e.headStart));
     timers = [
-      for (final c in cooldowns)
-        c == null ? null : max(1, (c * (1 - headStart)).round()),
+      for (final (i, c) in cooldowns.indexed)
+        c == null ? null : max(1, (c * (1 - _headStart(i))).round()),
     ];
+    wardSeconds = all.fold(0.0, (t, e) => max(t, e.ward));
   }
 
   /// Slots that fire at the very start: every card with a tag that
@@ -349,6 +355,14 @@ class _Side {
   /// The slot of a jammer that sends jammed bombs back, if any.
   late final int? reflector;
 
+  /// How long this ship's ward stays up after a hit, or 0 without one.
+  late final double wardSeconds;
+
+  /// The fight time the ward drops again.
+  double wardUntil = -1;
+
+  bool _warded(double time) => wardSeconds > 0 && time < wardUntil;
+
   /// How much harder, in percent, each slot's weapon hits for the cards
   /// around it. See [DamageBoost].
   late final List<int> boosts;
@@ -357,24 +371,44 @@ class _Side {
   late final List<DamageBoost> shipBoosts;
 
   /// Cooldown in ticks after every charge boost that reaches this slot.
+  /// Triangle boosts cut the charge time and ship-wide boosts raise the fire
+  /// rate: see [ChargeBoost].
   int? _cooldownTicks(int slot) {
     final e = gear[slot];
     final base = e?.cooldown;
     if (e == null || base == null || e.action == null) return null;
     var cut = 0;
+    var rate = 0;
     for (var j = 0; j < 9; j++) {
       final boost = gear[j]?.boost;
       if (j == slot || boost == null) continue;
       if (boost.scope == BoostScope.triangle && j ~/ 3 != slot ~/ 3) continue;
       if (boost.only != null && e.action.runtimeType != boost.only) continue;
+      if (boost.tag != null && !e.has(boost.tag!)) continue;
       if (boost.maxDamage != null && (e.damage ?? 0) > boost.maxDamage!) {
         continue;
       }
-      cut += boost.percent;
+      if (boost.scope == BoostScope.triangle) {
+        cut += boost.percent;
+      } else {
+        rate += boost.percent;
+      }
     }
-    final seconds = max(minCooldown, base * (100 - cut) / 100);
+    final seconds = max(
+      minCooldown,
+      base * max(0, 100 - cut) / 100 * 100 / (100 + rate),
+    );
     return (seconds * 10).round();
   }
+
+  /// How far charged the card in [slot] starts the fight: the best head
+  /// start aboard that reaches it.
+  double _headStart(int slot) => gear.whereType<Equipment>().fold(
+    0.0,
+    (t, e) => e.headStartTag == null || gear[slot]!.has(e.headStartTag!)
+        ? max(t, e.headStart)
+        : t,
+  );
 
   /// The damage boost from the other cards in [slot]'s triangle, and from
   /// ship-wide boosts.
@@ -458,7 +492,46 @@ class _Side {
     return true;
   }
 
+  /// Fires the card in [slot] at [enemy]. An enemy ward blocks the shot
+  /// outright, though it still uses up its ammo; a shot that gets through
+  /// to the enemy's hull puts the ward up.
   void fire(
+    int slot,
+    _Side enemy,
+    double time,
+    int side,
+    List<CombatEvent> log,
+  ) {
+    final action = gear[slot]!.action!;
+    if (enemy._warded(time) && _blockedByWard(action)) {
+      final ammo = switch (action) {
+        FireMissile() || FissionMissile() => Ammo.missiles,
+        TeleportBomb() => Ammo.teleportCharges,
+        _ => null,
+      };
+      final kind = ammo == null || _use(ammo)
+          ? CombatEventKind.warded
+          : CombatEventKind.outOfAmmo;
+      log.add(CombatEvent(time, side, slot, kind));
+      return;
+    }
+    final before = enemy.hull;
+    _shoot(slot, enemy, time, side, log);
+    if (enemy.wardSeconds > 0 && enemy.hull < before) {
+      enemy.wardUntil = time + enemy.wardSeconds;
+      final ward = enemy.gear.indexWhere((e) => (e?.ward ?? 0) > 0);
+      log.add(CombatEvent(time, 1 - side, ward, CombatEventKind.wardUp));
+    }
+  }
+
+  /// Everything aimed at the enemy, bar a boarder: nothing stops those.
+  static bool _blockedByWard(Action action) => switch (action) {
+    ChargeShields() || BuildDrone() || JamTeleports() || Repair() => false,
+    Board() => false,
+    _ => true,
+  };
+
+  void _shoot(
     int slot,
     _Side enemy,
     double time,

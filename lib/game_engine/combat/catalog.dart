@@ -462,14 +462,17 @@ const missionCargo = [
 ];
 
 /// Hell's great prize: from the Mourner, or found ticking in the murk.
-/// One per brawl.
+/// One per brawl. The heart of a Hell build, and only of one: everything it
+/// does reaches Hellish cards alone, so a captain who wants it to matter
+/// fills the ship with Hell's own cards or pours Hell Brandy into theirs.
 const hellClock = Equipment(
   id: 'hell_clock',
   name: 'Hell Clock',
   family: 'hell_clock',
   tier: Tier.unique,
-  boost: ChargeBoost(BoostScope.ship, 30),
+  boost: ChargeBoost(BoostScope.ship, 50, tag: CardTag.hellish),
   headStart: 0.5,
+  headStartTag: CardTag.hellish,
   awakens: CardTag.hellish,
   tags: {CardTag.hellish},
   price: 400,
@@ -644,6 +647,18 @@ const bossWeapons = [
   ),
 ];
 
+/// The Gor honour guard's ward. Never salvaged: it's tuned to its ship.
+const duellingWard = Equipment(
+  id: 'gor_duelling_ward',
+  name: 'Duelling Ward',
+  family: 'gor_duelling_ward',
+  tier: Tier.unique,
+  ward: 3,
+  text:
+      'One blow at a time, as honour demands. A ship that fires everything '
+      'it has spends most of it on the ward.',
+);
+
 /// Nobody's only weapon. Never salvaged: nobody else could use it.
 const boardingTeleporter = Equipment(
   id: 'nobody_boarding_teleporter',
@@ -665,6 +680,7 @@ final equipmentCatalog = <String, Equipment>{
   for (final e in finalTrophies) e.id: e,
   for (final e in bossWeapons) e.id: e,
   boardingTeleporter.id: boardingTeleporter,
+  duellingWard.id: duellingWard,
   for (final family in hellFamilies)
     for (final e in family.tiers) e.id: e,
 };

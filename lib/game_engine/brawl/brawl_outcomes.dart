@@ -103,6 +103,10 @@ void applyBrawlEffect(
       s.counters[key] = s.round;
     case CellChange(:final amount):
       s.counters[hellbornCellKey] = max(0, s.hellbornCell + amount);
+    case EndBrawl(:final ending):
+      s
+        ..lost = true
+        ..ending = ending;
     case StartDraft():
       s.flags.add(draftOn);
       s.counters[draftRoundKey] = s.round;

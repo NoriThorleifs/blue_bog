@@ -138,7 +138,7 @@ void main() {
       for (var seed = 0; seed < 20; seed++)
         for (var r = 11; r <= 30; r++) brawlEnemy(r, seed).name,
     };
-    expect(names.length, brawlPools.last.length);
+    expect(names.length, brawlPools.last.length + lateArrivals.length);
   });
 
   test('elites come up once, and only in their window', () {
@@ -330,22 +330,46 @@ void main() {
       expect(() => engine.reroll(s), throwsA(isA<IllegalMove>()));
     });
 
-    test('the Mourner always gives the Hell Clock, and lets you go', () {
-      for (var choice = 0; choice < 3; choice++) {
-        var s = inHell('hell_mourner')..hull = 50;
-        s = _landed(engine.proceed(engine.choose(s, choice)));
-        expect(s.lost, isFalse);
-        expect(s.loadout.all, contains('hell_clock'));
-        expect(s.inHell, isFalse);
-        expect(s.docked, isTrue);
-        expect(s.flags, contains(metMourner));
+    test('every choice the Mourner offers says what it will do', () {
+      for (final choice in brawlEventsById['hell_mourner']!.choices) {
+        expect(choice.consequence, isNotNull, reason: choice.label);
+        expect(choice.outcomes, hasLength(1), reason: 'no dice');
       }
     });
 
-    test('with no room, the orb takes the cheapest card\'s place', () {
+    test('asked for the way home, the Mourner lets you go, and only that', () {
+      var s = inHell('hell_mourner')..hull = 50;
+      s = _landed(engine.proceed(engine.choose(s, 0)));
+      expect(s.lost, isFalse);
+      expect(s.loadout.all, isNot(contains('hell_clock')));
+      expect(s.inHell, isFalse);
+      expect(s.docked, isTrue);
+      expect(s.flags, contains(metMourner));
+    });
+
+    test(
+      'asked for the clock, the Mourner gives it and leaves you in Hell',
+      () {
+        final s = engine.choose(inHell('hell_mourner')..hull = 50, 1);
+        expect(s.lost, isFalse);
+        expect(s.hull, 1, reason: 'the climb out is never lethal');
+        expect(s.loadout.all, contains('hell_clock'));
+        expect(s.flags, containsAll([metMourner, hasHellClock]));
+        expect(s.inHell, isTrue);
+      },
+    );
+
+    test('firing on the Mourner ends the brawl on its own screen', () {
+      final s = engine.choose(inHell('hell_mourner'), 2);
+      expect(s.lost, isTrue);
+      expect(s.ending, isNotNull);
+      expect(s.ending!.art, 'hell_mourner');
+    });
+
+    test('with no room, the clock takes the cheapest card\'s place', () {
       final s = inHell('hell_mourner');
       while (s.loadout.add('plating_1') != null) {}
-      final after = engine.choose(s, 0);
+      final after = engine.choose(s, 1);
       expect(after.loadout.all, contains('hell_clock'));
     });
 
@@ -356,10 +380,11 @@ void main() {
     });
 
     test('there is one Hell Clock per brawl, from either event', () {
-      final mourner = brawlEventsById['hell_mourner']!;
       final found = inHell('hell_clocks')..flags.add(hasHellClock);
-      expect(mourner.condition!(found), isFalse);
       expect(engine.canChoose(found, 1), isFalse, reason: 'no second clock');
+      final mourner = inHell('hell_mourner')..flags.add(hasHellClock);
+      expect(engine.canChoose(mourner, 0), isTrue, reason: 'the way home');
+      expect(engine.canChoose(mourner, 1), isFalse, reason: 'no second clock');
       final fresh = inHell('hell_clocks');
       expect(engine.canChoose(fresh, 1), isTrue);
     });
@@ -469,17 +494,30 @@ void main() {
       expect(result.events.first.kind, CombatEventKind.laserHit);
     });
 
-    test('the Hell Clock starts every card half charged', () {
+    test('the Hell Clock speeds up Hellish cards, and only them', () {
+      final timers = cooldownSeconds(
+        CombatLoadout.of(['hell_clock', 'laser_1#hellish', 'laser_1']),
+      );
+      // A 5 s laser firing half again as often.
+      expect(timers[1], closeTo(3.3, 0.05));
+      expect(timers[2], 5);
+    });
+
+    test('the Hell Clock starts Hellish cards half charged, and only them', () {
       final result = fight(
         Combatant(
           name: 'a',
-          loadout: CombatLoadout.of(['hell_clock', 'laser_1']),
+          loadout: CombatLoadout.of(['hell_clock', 'brimstone_1', 'laser_1']),
         ),
         Combatant(name: 'b', loadout: CombatLoadout.of(['plating_1'])),
       );
-      final firstShot = result.events.firstWhere((e) => e.side == 0);
-      // 5 s laser, 30% faster, then half charged: 1.75 s.
-      expect(firstShot.time, closeTo(1.8, 0.1));
+      double first(int slot) => result.events
+          .firstWhere((e) => e.side == 0 && e.slot == slot && e.time > 0)
+          .time;
+      // Brimstone fires at the start, then every 5 s / 1.5, from half
+      // charged: 1.7 s. The plain laser waits its full 5 s.
+      expect(first(1), closeTo(1.7, 0.05));
+      expect(first(2), closeTo(5, 0.05));
     });
   });
 
@@ -852,10 +890,12 @@ void main() {
 
     test('past the win, every fight gets steeply harder', () {
       for (var seed = 0; seed < 10; seed++) {
-        expect(
-          brawlEnemy(brawlFinalFight + 10, seed).hull,
-          greaterThan(brawlEnemy(brawlFinalFight, seed).hull * 8),
-        );
+        // Against the same ship at the same act, without the growth.
+        final enemy = brawlEnemy(brawlFinalFight + 10, seed);
+        final plain = [...brawlPools.last, ...lateArrivals]
+            .firstWhere((e) => e.name == enemy.name)
+            .forAct(brawlAct(brawlFinalFight + 10));
+        expect(enemy.hull, greaterThan(plain.hull * 8));
       }
     });
 

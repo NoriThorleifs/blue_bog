@@ -44,9 +44,12 @@ Plan for the card combat system, the ship loadout rules and the economy around t
    | Shields | missiles, teleports |
    | Drones | lasers, teleports, or many small missiles fired first |
    | Hull stacking | everything, slowly |
+   | Wards (enemy only) | a few big hits: every hit after the one that gets through is blocked for a while |
 6. **Timers stay readable.**
    - Cooldowns come from a small set: 3, 4, 5, 6, 8, 12, 18 and 24 s.
    - Speed buffs stack with no percentage cap; the only floor is 1 s (the author lifted the old 50% cap so spam builds, like teleport bombs every second, are possible).
+   - Triangle boosts cut the charge time and add up (two 45% cuts leave 10%). Ship-wide boosts are fire rates that add up (+15% and +30% fire 45% more often), applied after the triangle's cut. Cuts that add up are worth more with every percent, so when the Hell Clock's ship-wide 30% cut stacked with everything else it decided most late fights: alone it fired a card 1.4× as often, on top of a 60% triangle 4× (December 2026, after playtesting).
+   - The Hell Clock now reaches Hellish cards alone (+50% fire rate, half charged at the start, and they fire at the start of a fight), so it is the engine of a Hell build rather than every build's best card. Against the last pool at fight 27 it takes the Hell cards archetype from 1 win in 5 to 4, and does nothing for the others.
    - A full minute is roughly 6–20 activations per card, enough for setups to matter without becoming noise.
 
 ## Starting numbers (basic tier)

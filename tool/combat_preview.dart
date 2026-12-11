@@ -4,7 +4,7 @@
 //   flutter run -d linux -t tool/combat_preview.dart
 //   flutter run -d emulator-5554 -t tool/combat_preview.dart
 //   flutter run -d linux -t tool/combat_preview.dart --dart-define=FIGHT=hell
-//   (fights: ark, hell, rail, nobody, idun, ascension)
+//   (fights: ark, hell, rail, nobody, idun, ascension, ward)
 import 'package:blue_bog/functions/sound.dart';
 import 'package:blue_bog/components/theme.dart';
 import 'package:blue_bog/game_engine/brawl/brawl_enemies.dart';
@@ -69,6 +69,19 @@ final _fights = <String, (CombatLoadout, EnemyTemplate)>{
       hold: ['feedstock_3'],
     ),
     SpecialEnemy.uploadedFlagship.template,
+  ),
+  // A boosted laser triangle into the Gor honour guard's ward, which
+  // blocks most of it; the rail cannon's slugs count for far more.
+  'ward': (
+    CombatLoadout.of([
+      'laser_1',
+      'fire_control_2',
+      'laser_1',
+      'rail_1',
+      'plating_1',
+      'shield_1',
+    ]),
+    lateArrivals.first,
   ),
   // Forty seconds to kill Nobody. This build doesn't make it.
   'nobody': (

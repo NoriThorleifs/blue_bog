@@ -65,7 +65,24 @@ class EventTab extends ConsumerWidget {
                           ref.read(brawlProvider.notifier).choose(i),
                         )
                       : null,
-                  child: Text(choice.label),
+                  child: choice.consequence == null
+                      ? Text(choice.label)
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(choice.label),
+                              const SizedBox(height: 2),
+                              Text(
+                                choice.consequence!,
+                                style: text.bodySmall?.copyWith(
+                                  color: Palette.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                 ),
               ),
         ] else ...[

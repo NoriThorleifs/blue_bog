@@ -716,6 +716,16 @@ def trophy_voice_below():
     i.save('trophy_voice_below')
 
 
+def gor_duelling_ward():
+    """A hexagonal ward with one blade through it: one blow at a time."""
+    i = Icon(SHIELD)
+    poly(i, ngon(0.5, 0.5, 0.36, 6, 0), f=0.2, width=0.035)
+    poly(i, ngon(0.5, 0.5, 0.22, 6, 0), f=0.45)
+    stroke(i, [(0.22, 0.80), (0.74, 0.28)], WHITE, 0.04)
+    stroke(i, [(0.28, 0.62), (0.40, 0.74)], WHITE, 0.035)
+    i.save('gor_duelling_ward')
+
+
 ALL = [laser, missiles, teleporter, shield, fabricator, plating,
        ion, flak, repair, lance, rail, jammer,
        shield_capacitor, fire_control, capacitors, quick_fuzes,
@@ -726,7 +736,8 @@ ALL = [laser, missiles, teleporter, shield, fabricator, plating,
        mourner_unfallen_world, mourner_polite_request,
        mourner_grief_engine, hell_clock, trophy_last_vote,
        trophy_champions_bulwark, trophy_nanoforge, trophy_broken_seal,
-       trophy_fission, trophy_voice_below, nobody_boarding_teleporter]
+       trophy_fission, trophy_voice_below, nobody_boarding_teleporter,
+       gor_duelling_ward]
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
