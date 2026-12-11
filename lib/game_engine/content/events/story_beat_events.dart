@@ -106,7 +106,7 @@ final storyBeatEvents = <GameEvent>[
     title: 'Landers over Kepler',
     triggers: {Trigger.queued},
     text:
-        'The Promethius is dropping landers onto the surface. The '
+        'The Progenitus is dropping landers onto the surface. The '
         'observation station is broadcasting protocol violations on every '
         'channel. A human pilot asks, very casually, whether you would '
         'mind flying top cover.',

@@ -21,13 +21,13 @@ const fixedSystems = <String, SystemProfile>{
   Sys.orcha: SystemProfile(
     'Orcha Station',
     'A junction the Havi built on the route between the Center and '
-        'Ghor-Dum: an unimportant planet and a station meant to keep the '
+        'Ghor-Dhum: an unimportant planet and a station meant to keep the '
         'peace. The Republic has let the newly arrived humans set up a '
         'temporary residence here.',
     {Tag.station, Tag.humans, Tag.neutral, Tag.market},
   ),
   Sys.ghorDum: SystemProfile(
-    'Ghor-Dum',
+    'Ghor-Dhum',
     'Homeworld of the Gor. The Havi uplifted them from the industrial age '
         'to be a standing army and never used them. They have been '
         'compensating ever since.',
@@ -77,7 +77,7 @@ const fixedSystems = <String, SystemProfile>{
     {Tag.homeworld, Tag.al},
   ),
   Sys.ulaval: SystemProfile(
-    'Úlaval',
+    'Úlavan',
     'The Ál colony, 156 light years from Úlamora and almost exactly like '
         'it. Found and settled at sublight.',
     {Tag.al, Tag.frontier},

@@ -64,7 +64,7 @@ extension GalaxyWiring on GalaxyAttempt {
     };
     bool open(String id) => gatewayCount(id) < caps[id]!;
 
-    // Ghor-Dum's random gateway goes to the Center or one of its neighbours,
+    // Ghor-Dhum's random gateway goes to the Center or one of its neighbours,
     // so the Gor, the Bhrun and Kepler are never far from the story.
     final via = rng.weighted(
       network.where(

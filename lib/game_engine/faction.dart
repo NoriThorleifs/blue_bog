@@ -5,14 +5,14 @@ import 'galaxy/galaxy.dart';
 ///
 /// Major factions hold territory and can expand. Minor factions hold little
 /// or none, but have ships and will fight you if you're their enemy. Every
-/// human faction, major or minor, follows the captain of the Promethius as
+/// human faction, major or minor, follows the captain of the Progenitus as
 /// the de facto leader of humanity, which is what keeps them pulling in
 /// roughly the same direction.
 enum Faction {
   republic('The Galactic Republic', 'the Overseer', 0xFF7FA8FF, major: true),
   colonists(
     'The colonist humans',
-    'the captain of the Promethius',
+    'the captain of the Progenitus',
     0xFFFFC84A,
     major: true,
   ),

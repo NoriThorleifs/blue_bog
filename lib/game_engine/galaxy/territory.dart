@@ -22,7 +22,7 @@ enum BorderStyle {
 /// Gates take up so much room in Hell that they can only sit at intervals,
 /// so the galaxy is divided by which gate node is nearest. Each node only
 /// reaches so far, so some space belongs to nobody. Systems without a
-/// gateway (Neo Terra, Ur-Gor, Úlaval) sit inside another node's territory.
+/// gateway (Neo Terra, Ur-Gor, Úlavan) sit inside another node's territory.
 ///
 /// Contested borders can leave enclaves and exclaves behind. That's
 /// deliberate: they read as the leftovers of old conflicts.

@@ -88,7 +88,7 @@ final elephantEvents = <GameEvent>[
         condition: const HumansAtLeast(25),
         outcomes: [
           Outcome(
-            'Your humans mention the Promethius, and that you treat them '
+            'Your humans mention the Progenitus, and that you treat them '
             'right. A channel through the mines lights up.',
             condition: const AllOf([
               BondAtLeast(25),

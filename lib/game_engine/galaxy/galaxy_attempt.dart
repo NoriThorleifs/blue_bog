@@ -129,7 +129,7 @@ class GalaxyAttempt {
           450,
           minFromCenter: 550,
         ) &&
-        // Úlamora to Úlaval is 54.1 px in the map notes.
+        // Úlamora to Úlavan is 54.1 px in the map notes.
         placeNear(Sys.ulaval, Sys.ulamora, 2, 54, 54, spacing: 40) &&
         placeFillers(
           2,
@@ -171,7 +171,7 @@ class GalaxyAttempt {
   double turnSign() =>
       at(Sys.center).x < GalaxyGenerator.solPosition.x ? 1 : -1;
 
-  /// The House of the Elephant hides off the Ghor-Dum–Ur-Gor sublight lane,
+  /// The House of the Elephant hides off the Ghor-Dhum–Ur-Gor sublight lane,
   /// in the middle of nowhere but close to the traffic.
   bool placeElephantRock() {
     final a = at(Sys.ghorDum);

@@ -20,7 +20,7 @@ final colonyEvents = <BrawlEvent>[
     text:
         'The humans have gone to war for the hive world. A decoy fleet has '
         'drawn the Consumer armada away, and the main fleet is fighting for '
-        'the shipbuilding gantry. The Promethius has declared a universal '
+        'the shipbuilding gantry. The Progenitus has declared a universal '
         'draft: every human of fighting age, wherever they live, is called '
         'up, and that includes your colony. A transport will meet you at '
         'every dock until the war is won.',
