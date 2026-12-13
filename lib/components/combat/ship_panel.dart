@@ -148,6 +148,7 @@ class ShipPanel extends StatelessWidget {
     CombatEventKind.ionHit,
     CombatEventKind.flakShrapnel,
     CombatEventKind.railHit,
+    CombatEventKind.flameHit,
   }.contains(kind);
 }
 

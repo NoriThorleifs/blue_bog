@@ -93,6 +93,10 @@ enum CombatEventKind {
 
   /// Value is the damage the shields turned away.
   railDeflected,
+
+  /// Value is the hull damage. Against anything of Hell, it lights the
+  /// alcohol: see [Flame].
+  flameHit,
 }
 
 /// A finished fight, kept so the combat screen can replay it.
@@ -303,6 +307,24 @@ class _Side {
       for (final p in perks)
         if (p is DamageBoost && p.scope == BoostScope.ship) p,
     ];
+    ofHell = all.any((e) => e.has(CardTag.hellish));
+    for (var i = 0; i < 9; i++) {
+      final link = gear[i]?.link;
+      for (final t in linkTargets(gear, i)) {
+        switch (link!) {
+          case Echo():
+            echoes.add(t);
+          case final CountingFrame frame:
+            framed[t] = frame;
+          case Yoke(:final cut, :final damage):
+            yokeCut[t] += cut;
+            yokeDamage[t] += damage;
+          case Hone():
+          // Works between fights: see Loadout.keepGrowth.
+        }
+      }
+    }
+    secondWind = total<SecondWind>((p) => p.percent);
     cooldowns = [for (var i = 0; i < 9; i++) _cooldownTicks(i)];
     boosts = [for (var i = 0; i < 9; i++) _damageBoost(i)];
     timers = [
@@ -358,6 +380,35 @@ class _Side {
   /// How long this ship's ward stays up after a hit, or 0 without one.
   late final double wardSeconds;
 
+  /// Whether this ship is of Hell: anything Hellish aboard. Flamers light
+  /// it up. See [Flame].
+  late final bool ofHell;
+
+  /// Slots that fire twice, each second shot due this many ticks after the
+  /// first. See [Echo].
+  final echoes = <int>{};
+  final echoTimers = List<int?>.filled(9, null);
+  static const echoDelay = 2;
+
+  /// Slots whose every few shots hit harder. See [CountingFrame].
+  final framed = <int, CountingFrame>{};
+
+  /// What a [Yoke] adds to each slot: charge cut and damage, in percent.
+  final yokeCut = List.filled(9, 0);
+  final yokeDamage = List.filled(9, 0);
+
+  /// How much of its maximum hull this ship regrows the first time it
+  /// falls below a third, in percent, or 0. See [SecondWind].
+  late final int secondWind;
+  bool _windUsed = false;
+
+  /// Hull a second wind has just regrown, for the log. See [_hurt].
+  int windPending = 0;
+
+  /// How much slower, in percent, every card aboard charges for the rest
+  /// of the fight. See [Sap].
+  int sapped = 0;
+
   /// The fight time the ward drops again.
   double wardUntil = -1;
 
@@ -377,7 +428,12 @@ class _Side {
     final e = gear[slot];
     final base = e?.cooldown;
     if (e == null || base == null || e.action == null) return null;
-    var cut = 0;
+    // A flamer's safety interlock won't light it beside Hellish cards.
+    if (e.forbids case final tag?
+        when gear.any((g) => g != null && g.has(tag))) {
+      return null;
+    }
+    var cut = yokeCut[slot];
     var rate = 0;
     for (var j = 0; j < 9; j++) {
       final boost = gear[j]?.boost;
@@ -417,7 +473,7 @@ class _Side {
     if (e == null || e.damage == null) return 0;
     bool fits(DamageBoost p) =>
         p.only == null || e.action.runtimeType == p.only;
-    var boost = 0;
+    var boost = yokeDamage[slot];
     for (var j = slot ~/ 3 * 3; j < slot ~/ 3 * 3 + 3; j++) {
       if (j == slot) continue;
       for (final p in gear[j]?.perks ?? const <Perk>[]) {
@@ -439,8 +495,11 @@ class _Side {
     final ramp =
         e.perks.whereType<Frenzy>().fold(0, (t, p) => t + p.perShot) +
         e.perks.whereType<Veteran>().fold(0, (t, p) => t + p.perShot);
-    final hit = (base + ramp * shots[slot]) * (100 + boosts[slot]) ~/ 100;
+    var hit = (base + ramp * shots[slot]) * (100 + boosts[slot]) ~/ 100;
     shots[slot]++;
+    if (framed[slot] case final frame? when shots[slot] % frame.every == 0) {
+      hit *= frame.times;
+    }
     return hit;
   }
 
@@ -450,6 +509,10 @@ class _Side {
     if (amount <= 0) return 0;
     final taken = max(amount - armour, (amount + 1) ~/ 2);
     hull -= taken;
+    if (secondWind > 0 && !_windUsed && hull > 0 && hull < maxHull / 3) {
+      _windUsed = true;
+      windPending += _patch(maxHull * secondWind ~/ 100);
+    }
     return taken;
   }
 
@@ -473,11 +536,20 @@ class _Side {
   List<int> tick() {
     final fired = <int>[];
     for (var i = 0; i < 9; i++) {
+      if (echoTimers[i] case final e?) {
+        if (e <= 1) {
+          fired.add(i);
+          echoTimers[i] = null;
+        } else {
+          echoTimers[i] = e - 1;
+        }
+      }
       final t = timers[i];
       if (t == null) continue;
       if (t <= 1) {
         fired.add(i);
-        timers[i] = cooldowns[i];
+        timers[i] = (cooldowns[i]! * (100 + sapped) / 100).round();
+        if (echoes.contains(i)) echoTimers[i] = echoDelay;
       } else {
         timers[i] = t - 1;
       }
@@ -502,8 +574,11 @@ class _Side {
     int side,
     List<CombatEvent> log,
   ) {
-    final action = gear[slot]!.action!;
-    if (enemy._warded(time) && _blockedByWard(action)) {
+    final card = gear[slot]!;
+    final action = card.action!;
+    if (enemy._warded(time) &&
+        _blockedByWard(action) &&
+        card.perk<IgnoresWard>() == null) {
       final ammo = switch (action) {
         FireMissile() || FissionMissile() => Ammo.missiles,
         TeleportBomb() => Ammo.teleportCharges,
@@ -517,6 +592,28 @@ class _Side {
     }
     final before = enemy.hull;
     _shoot(slot, enemy, time, side, log);
+    final dealt = before - enemy.hull;
+    if (dealt > 0) {
+      if (card.perk<Lifesteal>() case final steal?) {
+        final patched = _patch(dealt * steal.percent ~/ 100);
+        if (patched > 0) {
+          log.add(
+            CombatEvent(time, side, slot, CombatEventKind.repaired, patched),
+          );
+        }
+      }
+      if (card.perk<Sap>() case final sap?) {
+        enemy.sapped = min(sap.most, enemy.sapped + sap.percent);
+      }
+    }
+    for (final (s, ship) in [(side, this), (1 - side, enemy)]) {
+      if (ship.windPending <= 0) continue;
+      final heart = ship.gear.indexWhere((e) => e?.perk<SecondWind>() != null);
+      log.add(
+        CombatEvent(time, s, heart, CombatEventKind.repaired, ship.windPending),
+      );
+      ship.windPending = 0;
+    }
     if (enemy.wardSeconds > 0 && enemy.hull < before) {
       enemy.wardUntil = time + enemy.wardSeconds;
       final ward = enemy.gear.indexWhere((e) => (e?.ward ?? 0) > 0);
@@ -650,6 +747,18 @@ class _Side {
       case Board():
         enemy.hull = 0;
         note(CombatEventKind.boarded);
+      case Flame(:final damage, :final vsHell):
+        if (enemy.ofHell) {
+          note(CombatEventKind.flameHit, enemy._hurt(_power(slot, vsHell)));
+        } else {
+          final taken = beam(_power(slot, damage));
+          note(
+            taken == 0
+                ? CombatEventKind.laserAbsorbed
+                : CombatEventKind.flameHit,
+            taken,
+          );
+        }
       case ChargeShields():
         final full = shield >= maxShield;
         shield = maxShield;

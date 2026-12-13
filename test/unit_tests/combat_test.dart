@@ -575,7 +575,8 @@ void main() {
     });
 
     test('insulated hellfire burns its own ship less', () {
-      int burnt(String gun) => 100000 - fight(ship([gun]), target([])).hull;
+      int burnt(String gun) =>
+          ship([gun]).maxHull - fight(ship([gun]), target([])).hull;
       expect(burnt('brimstone_1'), greaterThan(0));
       // Four times the damage, so four times the burn, halved.
       expect(burnt('brimstone_2'), burnt('brimstone_1') * 2);

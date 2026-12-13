@@ -15,17 +15,19 @@ import 'item_balance.dart' show Build, generate;
 /// A rough guess at what a captain has spent on cards by each stage.
 const _stageBudgets = [100, 200, 350, 500, 800, 1200];
 
-/// Late acts and their budgets. Every late fight draws from the last pool.
-const _late = {2: 2000, 3: 3500, 4: 5000};
+/// Late fights and their budgets. Every late fight draws from the last
+/// pool, growing fight by fight (see [brawlScaled]).
+const _late = {12: 2000, 16: 3500, 20: 5000, 24: 6500};
 
 void main(List<String> args) {
   final count = args.isEmpty ? 300 : int.parse(args.first);
   for (final (stage, pool) in brawlPools.indexed) {
     _report('Stage $stage', _stageBudgets[stage], count, pool);
   }
-  for (final MapEntry(key: act, value: budget) in _late.entries) {
-    _report('Late act $act', budget, count, [
-      for (final e in brawlPools.last) e.forAct(act),
+  for (final MapEntry(key: round, value: budget) in _late.entries) {
+    _report('Late, fight $round', budget, count, [
+      for (final e in [...brawlPools.last, ...lateArrivals])
+        brawlScaled(e, round),
     ]);
   }
   // Special ships against the usual enemy at the same fight, across the
@@ -51,10 +53,13 @@ void main(List<String> args) {
   }
 }
 
-/// The stage or late-act budget for fight [round].
+/// The stage or late budget for fight [round].
 int _budgetAt(int round) {
-  final act = brawlAct(round);
-  if (act > 1) return _late[act] ?? _late.values.last;
+  if (round > openingFights) {
+    return _late.entries
+        .lastWhere((e) => e.key <= round, orElse: () => _late.entries.first)
+        .value;
+  }
   const stages = [0, 1, 2, 2, 3, 3, 4, 4, 5, 5];
   return _stageBudgets[stages[round - 1]];
 }

@@ -94,6 +94,16 @@ bool _inert(String id) {
       !const {CardKind.equipment, CardKind.supplies}.contains(card.kind);
 }
 
+/// Whether the card in [slot] does nothing where it sits: a link with no
+/// card to work on, or a card that refuses to fire beside a tag it forbids.
+bool _idle(List<Equipment?> gear, int slot) {
+  final card = gear[slot];
+  if (card == null) return false;
+  if (card.link != null && linkTargets(gear, slot).isEmpty) return true;
+  final forbids = card.forbids;
+  return forbids != null && gear.any((c) => c != null && c.has(forbids));
+}
+
 /// Nine slots: three small triangles (top, bottom left, bottom right) that
 /// make one big triangle.
 class Triforce extends StatelessWidget {
@@ -129,6 +139,13 @@ class Triforce extends StatelessWidget {
         // A small gap between each card and the lines around it, keeping
         // each slot's box equilateral so its card is too.
         final gap = geo.side * 0.012;
+        final gear = [
+          for (final id in slots) id == null ? null : equipmentById(id),
+        ];
+        final links = [
+          for (var i = 0; i < Loadout.slotCount; i++)
+            for (final t in linkTargets(gear, i)) (i, t),
+        ];
         return SizedBox(
           width: geo.width,
           height: geo.height,
@@ -151,13 +168,21 @@ class Triforce extends StatelessWidget {
                         spot: SlotSpot(i),
                         id: slots[i],
                         selected: selected == SlotSpot(i),
-                        dimmed: slots[i] != null && _inert(slots[i]!),
+                        dimmed:
+                            slots[i] != null &&
+                            (_inert(slots[i]!) || _idle(gear, i)),
                         onTap: onTap,
                         onDrop: onDrop,
                         glowing: glowing.contains(SlotSpot(i)),
                       ),
                       if (overlay != null) IgnorePointer(child: overlay!(i)),
                     ],
+                  ),
+                ),
+              if (links.isNotEmpty)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _LinkPainter(geo, links)),
                   ),
                 ),
             ],
@@ -229,6 +254,57 @@ class TriforceGeometry {
       [ac, bc, c],
     ];
   }
+}
+
+/// Gold arrows from each linking card to the cards it works on.
+class _LinkPainter extends CustomPainter {
+  _LinkPainter(this.geo, this.links);
+  final TriforceGeometry geo;
+  final List<(int, int)> links;
+
+  static const gold = Color(0xFFE8C66A);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Paint()
+      ..color = gold.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    final line = Paint()
+      ..color = gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    final head = Paint()..color = gold;
+    for (final (from, to) in links) {
+      final a = geo.slotCentres[from];
+      final b = geo.slotCentres[to];
+      final along = b - a;
+      final unit = along / along.distance;
+      // Start and end clear of the cards' middles, where their icons sit.
+      final start = a + unit * along.distance * 0.3;
+      final end = b - unit * along.distance * 0.3;
+      canvas
+        ..drawLine(start, end, glow)
+        ..drawLine(start, end, line);
+      final size = geo.side * 0.03;
+      final normal = Offset(-unit.dy, unit.dx);
+      canvas.drawPath(
+        Path()..addPolygon([
+          end + unit * size,
+          end - unit * size * 0.4 + normal * size * 0.8,
+          end - unit * size * 0.4 - normal * size * 0.8,
+        ], true),
+        head,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinkPainter old) =>
+      old.geo.width != geo.width || old.links.toString() != links.toString();
 }
 
 class _TrianglePainter extends CustomPainter {

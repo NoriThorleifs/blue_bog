@@ -117,6 +117,79 @@ Veteran growth is written into the card id after every fight (`lance_2+30`), and
 
 **What the simulations showed.** `tool/brawl_sim.dart` bots that buy whatever is on offer do as before (median 6 fights won). Bots that buy copies of cards they own and use the cheap rerolls to find them win a median of 7–10, and the best runs reach the 20s. `tool/enemy_balance.dart` at the old budgets shows the same: the player wins 5–35 points more often from stage 5 on, and the elites got easier (the Last Vote 3% to 15% at fight 4, the Unmerged foundry 42% to 62%). The enemy pools were left as they were.
 
+## The late brawl (December 2026)
+
+The author got a full build (every slot Super) around fight 20, and everything after it was dull. `tool/late_game.dart` plays builder bots (`tool/builder_bot.dart`: commit to an archetype, buy copies, reroll, sell filler, slot the best copy of each card, buy hull upgrades) far enough to see it. Before the changes below, bots that got through fight 15 won fights 19–27 in 7–9 s for no hull, the fight-27 boss never won, and money piled up: a median 1,500 cr in hand at fight 20 and 3,200 at 25. Three causes:
+
+- **Enemies stopped growing.** Act 3 (fight 15) moved every enemy card up a tier at once, a wall where 21% of fights were lost, and after that enemies only gained hull.
+- **Scrap grew with enemy hull**, ×5 by fight 23, while card prices stayed put.
+- **Super fights were over in a volley or two.** Damage grows ×16 by Super and hull barely did: even two equal full builds finished in 7–15 s.
+
+What changed:
+
+- **Late enemies grow every fight** (`brawlScaled` in `brawl_enemies.dart`, brawl only): from fight 11, +⅓ of base hull a fight, and their lowest-tier card moves up a tier every fight and a third, so by fight 27 they carry mostly Super cards. Losses are now spread over fights 15–26 (11–19% each) instead of a wall at 15 and nothing after.
+- **Scrap leaves out the growth** (`brawlScrap`): a late ship pays what its unscaled hull would. Median credits in hand: 290 at fight 20, 455 at 25.
+- **Salvage comes out a tier lower** (`BrawlEngine.battered`), or late ships' Super cards would hand out full builds.
+- **Frame hull** (`frameHull` in `equipment.dart`): every merged equipment card adds hull to its ship, 100 Upgraded and 500 Super, enemies' included. Two equal full builds now take 15–29 s; Super fights still run shorter than the targets above, because a full build's alpha strike is huge.
+- **The final bosses are tuned against full builds**, which is what reaches fight 27: Lady Idun 12000 base hull, mostly Super; the Ascension 12000 (from 55%), mostly Super, its broadcast 450; Satan 14000. Every style's full build wins against `tool/boss_balance.dart`, except the Hell-cards build without the Clock against Idun and the Ascension; late builds (mostly Upgraded) lose all three. Builder bots that reach fight 27 win 93% and lose about a fifth of their hull. The Voice Below went up to 900 so the trophy stays stronger than the boss's version.
+
+Still open:
+
+- ~~**After a full build there is nothing left to buy.**~~ Late specials and Hell's relics, below.
+- **Veteran growth snowballs.** Bots' Super lasers reach fight 27 at +150 to +450 damage per shot for good, nearly double their base 480, which is most of why laser builds beat the bosses so easily.
+- **The archetypes aren't even at Super.** Against the bosses, teleport-bomb, lance-and-rail and Hell-card full builds keep far less hull than laser or missile ones, and the "with the Hell Clock" build in `boss_balance.dart` has no Hellish cards, so the Clock does nothing for it since the Clock change.
+- **Builder bots are weaker than a human in fights 8–17**, so few reach the late game (about 1 in 5 laser runs): its numbers come from the survivors.
+
+## Late specials and Hell's relics (December 2026)
+
+The author's brief: rare late cards that only turn up in the shop from a certain point, so late money goes on rerolling to fish for them; cards that affect the card clockwise from them in their triangle, or need the triangle arranged a certain way; Hell more dangerous and its items game changers, worth breaking up a full build for, with the dive still a gamble that kills an early build and might pay a mid one; and a flamethrower that burns demons and can't be used beside Hellish cards.
+
+**Late specials** (`lateSpecials` in `lib/game_engine/combat/specials.dart`, all unique, with Super frame hull). From fight 13 (`specialsFrom`) each of a shop's 18 card offers has a 1.2% chance (`specialOdds`) of being one the ship doesn't have: about one roll in five shows a special, about one in 25 a given one. Rerolls get dearer within a visit, so fishing for a particular one is spread over several stations.
+
+- **Mirror Process** (450 cr, `Echo`): the card clockwise from it fires twice, the second 0.2 s after.
+- **Gor Whetstone** (300 cr, `Hone(8)`): the weapon clockwise from it keeps 8% of its base damage for good after every fight it fires in. Worth more the longer the run.
+- **Ál Counting Frame** (350 cr, `CountingFrame(times: 4)`): only at a triangle's top, with a weapon in both slots below: their every third shot hits ×4.
+- **Bhrun Yoke** (350 cr, `Yoke`): the other two cards in its triangle, if they're the same family, charge 40% faster and hit 25% harder.
+- **Fuel Rats' flamer** (300 cr, `Flame(60, 700)`, cooldown 3 s): 700 through shields, drones and wards into any ship of Hell (anything Hellish aboard), a weak 60-damage laser into anything else. Its safety interlock won't light it while anything Hellish is in the triforce (`Equipment.forbids`), and it can't be made Hellish. Disabling it rather than burning its own ship keeps the rule readable: the triforce dims it.
+
+In each small triangle, clockwise runs top → bottom right → bottom left (`clockwise` in `links.dart`). The triforce draws gold arrows from a link to its targets and dims a link with none.
+
+**What they're worth** (`tool/special_value.dart`: each full build from `boss_balance.dart` against every late ship at fight 24, the three bosses and Hell's demons; each card takes the best slot with one rearranging swap). Full builds already win nearly every fight there, so the measure is hull left. The Mirror Process helps every style (+230 to +2,700 mean hull left, +1 to +4 wins for teleport, lance and Hell cards). The Yoke pays off on matched pairs (Hell cards +5 wins). The Counting Frame helps big-hit builds (Hell cards, lance) and does nothing for lasers and missiles, whose shots shields and drones blunt, so it doesn't beat the Fire Control it replaces there. The flamer at 1,500 let a late laser build beat every demon and Satan in 27 s; at 700, late builds that aren't Hellish beat most demons, and Satan still beats every late build.
+
+**Hell's relics** (`hellRelics`, unique, Hellish, 600 cr to sell, Super frame hull). Each demon can carry one (`demonRelics`, `relicOdds` 40%); the herald always carries one still missing; the hoard (`hell_hoard`, turn 2+) gives one, two times in three waking a tractor-beam behemoth.
+
+- **Soul Furnace**: Hellfire 700 every 4 s (insulated), heals a quarter of the damage dealt (`Lifesteal`).
+- **Behemoth Heart**: 1,500 hull, regrows 20 a second, and once a fight below a third of its hull gets half its hull back (`SecondWind`).
+- **Devourer's Jaw**: a 400 laser every 3 s that ignores shields, each hit slowing the enemy's cards 5% (up to 50%, `Sap`).
+- **Chewer's Tooth**: Hellfire 1,600 every 8 s (insulated) that bites through wards (`IgnoresWard`).
+
+In `special_value.dart` each relic is worth +1,300 to +3,200 mean hull left in place of a Super card, and turns every weaker style's 8–11 wins out of 13 into 12–13. That's the "game changer" the brief asked for. With the Hell Clock they're stronger still, since they're Hellish.
+
+**Hell** (`brawl.dart`, `hell_events.dart`):
+
+- The sea eats 4% of max hull for every Hell turn so far, at least 100 a turn (`hellCorrosionPercent`, `hellCorrosionMin`; was a flat 25).
+- Demons scale like late fights (`brawlScaled`) to `demonLevel` = the ship's fight, at least 12 (`hellFloor`), + 2 per Hell turn. Their scrap is 1.5× and their salvage comes out whole, not battered.
+- No way out on the first turn: the barrier and the clocks' current need turn 2.
+- New `hell_ambush` event, likelier every turn: fight a demon with a tractor beam, or run for 150 hull (one time in three it catches you anyway).
+- The herald turns up from turn 2 (was 3); a full build still draws it from turn 1, far more often.
+- The dive choice now spells out its stakes.
+
+What the bots get (`tool/hell_dive.dart 120`, builder bots diving at fight N, leaving at the first chance / staying three turns):
+
+| Dive at | Died | Survivors bring home |
+|---|---|---|
+| fight 4 | 61% / 74% | almost nothing |
+| fights 8–16 | 44–54% / 53–67% | 0.2–0.7 relics, 0.4–1.9 Hell cards |
+| fights 20–24 | 9–14% / 9–22% | about 1 relic and 3 Hell cards |
+
+The bots are weak in mid-game fights, so a human's mid-game dive should go better than this. Early dives die mostly by being caught in fights they can't win; survivors are the ones who avoided every fight and come home with nothing.
+
+Still open:
+
+- An early dive kills two in three, not "almost always". More forced fights would push it up, at the cost of mid builds too.
+- The bots don't buy specials or fish for relics; nothing yet measures how a run with them plays out.
+- The flamer only matters to a captain who dives. Whether players will buy it over a Super card at 300 cr is unknown.
+
 ## Enemies
 
 Act 1 tiers, with 500 hull for the player:

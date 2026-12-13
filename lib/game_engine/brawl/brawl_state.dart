@@ -206,12 +206,13 @@ class BrawlState {
   bool get secessionDue =>
       finalDue && humans.count > 0 && humans.loyalty < secedeBelow;
 
-  /// Every triforce slot holds a Super card or the Hell Clock. See
-  /// [fullBuild].
+  /// Every triforce slot holds a Super card, or a unique card that stands
+  /// in for one (see [superUniques]). See [fullBuild].
   bool get hasFullBuild => loadout.slots.every(
     (id) =>
         id != null &&
-        (baseId(id) == hellClock.id || equipmentById(id).tier == Tier.superior),
+        (superUniques.contains(baseId(id)) ||
+            equipmentById(id).tier == Tier.superior),
   );
 
   /// The final bosses beaten so far, first one first.

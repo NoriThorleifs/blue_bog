@@ -1,5 +1,9 @@
 import 'dart:math';
 
+import 'links.dart';
+
+export 'links.dart';
+
 /// A label on a card that other cards can look for. The Cursed Orb, say,
 /// wakes every other card tagged Hellish.
 enum CardTag {
@@ -70,6 +74,16 @@ class Hellfire extends Action {
 
   /// What a shot of [hit] damage burns its own ship for.
   int recoilFor(int hit) => hit ~/ 4 * (100 - insulation) ~/ 100;
+}
+
+/// A jet of self-oxidising chemical fire. Against an ordinary ship it's a
+/// short-range burner: [damage], blocked by shields like a laser. Against
+/// anything of Hell, whose veins run with brandy, it lights the alcohol:
+/// [vsHell] damage, through shields and drones. Needs no ammo.
+class Flame extends Action {
+  const Flame(this.damage, this.vsHell);
+  final int damage;
+  final int vsHell;
 }
 
 /// Strips up to [damage] from the enemy's shields. Whatever the shields
@@ -374,6 +388,52 @@ class Reflect extends Perk {
       'Jammed bombs go off aboard the ship that sent them';
 }
 
+/// Every hit that reaches the enemy's hull patches this ship's own hull for
+/// [percent] of the damage.
+class Lifesteal extends Perk {
+  const Lifesteal(this.percent);
+  final int percent;
+
+  @override
+  String describe(Action? action) =>
+      'Every hit that reaches the enemy\'s hull patches yours for $percent% '
+      'of it';
+}
+
+/// Once a fight, when the hull falls below a third, it regrows [percent]
+/// of its maximum at once.
+class SecondWind extends Perk {
+  const SecondWind(this.percent);
+  final int percent;
+
+  @override
+  String describe(Action? action) =>
+      'Once a fight, when your hull falls below a third, it regrows '
+      '$percent% of its maximum at once';
+}
+
+/// Every hit on the enemy's hull makes all its cards charge [percent]
+/// slower for the rest of the fight, up to [most] percent.
+class Sap extends Perk {
+  const Sap(this.percent, {this.most = 60});
+  final int percent;
+  final int most;
+
+  @override
+  String describe(Action? action) =>
+      'Every hit on the enemy\'s hull makes all its cards charge $percent% '
+      'slower for the rest of the fight, up to $most%';
+}
+
+/// Its shots go through an enemy's ward as if it weren't there. See
+/// [Equipment.ward].
+class IgnoresWard extends Perk {
+  const IgnoresWard();
+
+  @override
+  String describe(Action? action) => 'Goes through wards';
+}
+
 /// Weapons in the same triangle hit [percent] harder; only those whose
 /// action is [only], if set.
 class DamageBoost extends Perk {
@@ -548,6 +608,8 @@ class Equipment {
     this.shopOdds = 1,
     this.perks = const [],
     this.grown = 0,
+    this.link,
+    this.forbids,
   });
 
   final String id;
@@ -630,6 +692,14 @@ class Equipment {
   /// [Veteran].
   final int grown;
 
+  /// What it does to the cards beside it in its triangle, for the late
+  /// specials. See [Link].
+  final Link? link;
+
+  /// It does nothing while any card in the triforce has this tag, itself
+  /// included, and can never take the tag.
+  final CardTag? forbids;
+
   bool has(CardTag tag) => tags.contains(tag);
 
   /// The first perk of type [T], if the card has one.
@@ -687,12 +757,16 @@ class Equipment {
     shopOdds: shopOdds,
     perks: perks,
     grown: grown ?? this.grown,
+    link: link,
+    forbids: forbids,
   );
 
   /// Whether [tag] can be given to this card: only equipment and supplies
   /// take tags, and only once.
   bool canTake(CardTag tag) =>
-      !has(tag) && (kind == CardKind.equipment || kind == CardKind.supplies);
+      !has(tag) &&
+      forbids != tag &&
+      (kind == CardKind.equipment || kind == CardKind.supplies);
 
   bool get merges =>
       tier.next != null &&
@@ -708,7 +782,8 @@ class Equipment {
     Hellfire(:final damage) ||
     IonBlast(:final damage) ||
     LanceShot(:final damage) ||
-    RailShot(:final damage) => damage,
+    RailShot(:final damage) ||
+    Flame(:final damage) => damage,
     _ => null,
   };
 
@@ -748,8 +823,15 @@ class Equipment {
           'Lance: $damage damage$every, $ramp more each shot',
         JamTeleports(count: 1) => 'Readies a teleport jam$every',
         JamTeleports(:final count) => 'Readies $count teleport jams$every',
+        Flame(:final damage, :final vsHell) =>
+          'Flamer: $damage damage$every, blocked by shields. Against '
+              'anything of Hell, $vsHell, through shields and drones',
         null => '',
       },
+      if (link case final link?) link.describe(),
+      if (forbids case final tag?)
+        'Won\'t fire while a ${tag.label} card is in your triforce: lighting '
+            'it would set your own ship on fire',
       if (hull != 0) '+$hull hull',
       if (maxShield != 0) '+$maxShield max shield',
       if (maxDrones != 0) '+$maxDrones max drones',
@@ -814,6 +896,17 @@ const mergeScale = [1, 4, 16];
 /// hold), or that no fight could use more of (supplies). Their merge bonus
 /// is all in their [EquipmentFamily.perks].
 const flatScale = [1, 3, 9];
+
+/// Hull a merged equipment card's frame adds to its ship, by tier. Damage
+/// grows sixteenfold by Super and hull barely did, so two Super ships
+/// traded a couple of volleys and one was gone before shields, drones and
+/// synergies had a chance to matter. Merged cards are bigger machines, and
+/// their ship grows with them, enemies' included.
+const frameHull = [0, 100, superFrameHull];
+
+/// The frame hull of a Super card, and of the unique cards that stand in
+/// for one: the Hell Clock, the final bosses' weapons and their trophies.
+const superFrameHull = 500;
 
 /// A line of equipment in three tiers. Shops sell only the basic tier, so
 /// the others come from merging three of the tier below, or from wrecks.
@@ -918,7 +1011,9 @@ class EquipmentFamily {
         final Action a => scaleAction(a, x),
         null => null,
       },
-      hull: hull * x,
+      hull:
+          hull * x +
+          (kind == CardKind.equipment && hold == 0 ? frameHull[tier.index] : 0),
       maxShield: maxShieldTiers?[tier.index] ?? maxShield * x,
       maxDrones: maxDrones * x,
       ammo: {
@@ -970,6 +1065,7 @@ Action scaleAction(Action action, int x) => switch (action) {
   RailShot(:final damage) => RailShot(damage * x),
   LanceShot(:final damage, :final ramp) => LanceShot(damage * x, ramp * x),
   JamTeleports(:final count) => JamTeleports(count * x),
+  Flame(:final damage, :final vsHell) => Flame(damage * x, vsHell * x),
   final other => other,
 };
 
@@ -987,5 +1083,6 @@ Action plusDamage(Action action, int extra) => switch (action) {
   IonBlast(:final damage) => IonBlast(damage + extra),
   RailShot(:final damage) => RailShot(damage + extra),
   LanceShot(:final damage, :final ramp) => LanceShot(damage + extra, ramp),
+  Flame(:final damage, :final vsHell) => Flame(damage + extra, vsHell + extra),
   final other => other,
 };

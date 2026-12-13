@@ -275,6 +275,10 @@ class BattleEffects extends CustomPainter {
           paintBlast(canvas, from, hellishRed, age, 0.3, source.width * 0.06);
           paintNumber(canvas, hit, '-${e.value}', hellishRed, age);
         }
+      case CombatEventKind.flameHit:
+        paintBeam(canvas, from, hit, colour, age, width: 7);
+        paintBlast(canvas, hit, colour, age, 0.5, target.width * 0.12);
+        paintNumber(canvas, hit, '-${e.value}', colour, age);
       case CombatEventKind.teleportHit:
         paintImplosion(canvas, hit, colour, age, target.width * 0.2);
         paintRings(canvas, from, colour, age, 0.3, source.width * 0.06);

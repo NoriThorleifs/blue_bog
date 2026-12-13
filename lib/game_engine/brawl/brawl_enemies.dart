@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../combat/catalog.dart';
+import '../combat/equipment.dart';
 import '../rng.dart';
 
 /// The ships a brawl can meet, by stage of the difficulty curve.
@@ -191,14 +192,87 @@ const brawlFinalFight = 27;
 const endlessGrowth = 1.3;
 
 /// Which pool each of the first fights draws from. After these, every
-/// fight draws from the last pool, scaled up by act every four fights.
+/// fight draws from the last pool, and the enemies grow fight by fight
+/// (see [brawlScaled]).
 const _schedule = [0, 1, 2, 2, 3, 3, 4, 4, 5, 5];
 
-/// The act a fight at [round] is scaled to.
+/// The fights drawn from [_schedule], before the enemies start growing.
+final openingFights = _schedule.length;
+
+/// The share of its base hull a late enemy gains with every fight after
+/// the opening: three times its hull by fight 16, six times by 25.
+const lateHullPerFight = 1 / 3;
+
+/// Card tiers late enemies climb with every fight after the opening. Each
+/// step moves the lowest-tier card up a tier, so by the final fight the
+/// last pool's ships carry mostly Super cards. A ship's threat keeps pace
+/// with the captain's merges rather than jumping a tier all at once.
+const lateTierStepsPerFight = 0.75;
+
+/// The act a fight at [round] counts as, for the events and ships that
+/// only turn up later in a brawl: a new act every four fights after the
+/// opening.
 int brawlAct(int round) {
   final i = round - 1;
   return i < _schedule.length ? 1 : 2 + (i - _schedule.length) ~/ 4;
 }
+
+/// How many times its base hull a late enemy has at fight [round].
+double brawlHullScale(int round) =>
+    round <= openingFights ? 1 : 1 + (round - openingFights) * lateHullPerFight;
+
+/// How many card tiers a late enemy has climbed by fight [round].
+int brawlTierSteps(int round) => round <= openingFights
+    ? 0
+    : ((round - openingFights) * lateTierStepsPerFight).floor();
+
+/// [enemy] as it is at fight [round]: unchanged through the opening, then
+/// tougher with every fight, its hull by [lateHullPerFight] and its cards
+/// by [lateTierStepsPerFight].
+EnemyTemplate brawlScaled(EnemyTemplate enemy, int round) {
+  if (round <= openingFights) return enemy;
+  final slots = [...enemy.loadout.slots];
+  final hold = <String?>[...enemy.loadout.hold];
+  final cards = [
+    for (var i = 0; i < slots.length; i++)
+      if (slots[i] case final id? when equipmentById(id).merges) (slots, i),
+    for (var i = 0; i < hold.length; i++)
+      if (equipmentById(hold[i]!).merges) (hold, i),
+  ];
+  // Each step upgrades the lowest-tier card, earliest slot first, so a
+  // ship fills out before its best guns go Super.
+  for (var steps = brawlTierSteps(round); steps > 0; steps--) {
+    (List<String?>, int)? pick;
+    var lowest = Tier.superior.index;
+    for (final (list, i) in cards) {
+      final tier = equipmentById(list[i]!).tier.index;
+      if (tier < lowest) {
+        pick = (list, i);
+        lowest = tier;
+      }
+    }
+    if (pick == null) break;
+    final (list, i) = pick;
+    final card = equipmentById(list[i]!);
+    list[i] = '${card.family}_${card.tier.next!.index + 1}';
+  }
+  return EnemyTemplate(
+    enemy.name,
+    (enemy.hull * brawlHullScale(round)).round(),
+    CombatLoadout(slots, hold: [for (final id in hold) id!]),
+    cargo: enemy.cargo,
+  );
+}
+
+/// Scrap for destroying a ship of [maxHull] at fight [round]: a tenth of
+/// its hull, but late ships' growth pays only half its share, so the
+/// money doesn't outrun the cards it's for.
+int brawlScrap(int maxHull, int round) =>
+    (maxHull / 10 / pow(brawlHullScale(round), lateScrapDamping)).round();
+
+/// How much of a late enemy's growth in hull its scrap leaves out: 0 pays
+/// for all of it, 1 for none.
+const lateScrapDamping = 1.0;
 
 List<EnemyTemplate> _poolFor(int round) {
   final i = round - 1;
@@ -222,7 +296,7 @@ EnemyTemplate brawlEnemy(int round, int seed) {
     ];
     last = GameRng(seed ^ (r * 0x9E3779B1)).pick(pool);
   }
-  final enemy = last!.forAct(brawlAct(round));
+  final enemy = brawlScaled(last!, round);
   if (round <= brawlFinalFight) return enemy;
   final growth = pow(endlessGrowth, round - brawlFinalFight);
   return EnemyTemplate(
@@ -256,7 +330,7 @@ enum SpecialEnemy {
         hold: ['teleport_charges_1', 'teleport_charges_1'],
       ),
     ),
-    actsAhead: 1,
+    fightsAhead: 5,
   ),
 
   /// Early elite: the pirate flagship behind the shakedown, named for how
@@ -360,25 +434,25 @@ enum SpecialEnemy {
   /// flagship, come for a colony that voted to leave its captain at fight
   /// [brawlFinalFight]. A human ship: missiles, and her fission missiles,
   /// which no drone stops and which take every drone out with them. Not
-  /// scaled: tuned with `tool/boss_balance.dart` against the builds
-  /// captains have by then.
+  /// scaled: tuned with `tool/boss_balance.dart` so a full build of any
+  /// style wins and a ship still short of one doesn't.
   idunFlagship(
     EnemyTemplate(
       'The Matriarch',
-      3500,
+      12000,
       CombatLoadout(
         [
           'idun_fission',
-          'missiles_2',
-          'quick_fuzes_1',
+          'missiles_3',
+          'quick_fuzes_2',
           'plating_3',
-          'missiles_1',
-          'fire_control_1',
-          'shield_2',
-          'plating_2',
-          'jammer_2',
+          'missiles_2',
+          'fire_control_2',
+          'shield_3',
+          'plating_3',
+          'jammer_3',
         ],
-        hold: ['missile_crate_2'],
+        hold: ['missile_crate_3'],
       ),
     ),
     scaled: false,
@@ -393,17 +467,17 @@ enum SpecialEnemy {
   uploadedFlagship(
     EnemyTemplate(
       'The Ascension',
-      8500,
+      12000,
       CombatLoadout([
         'shining_broadcast',
-        'lance_2',
-        'fire_control_1',
+        'lance_3',
+        'fire_control_2',
         'repair_2',
-        'ion_1',
-        'plating_2',
-        'shield_2',
+        'ion_3',
         'plating_3',
-        'shield_capacitor_1',
+        'shield_3',
+        'plating_2',
+        'shield_capacitor_2',
       ]),
     ),
     scaled: false,
@@ -418,7 +492,7 @@ enum SpecialEnemy {
   satan(
     EnemyTemplate(
       'Satan',
-      6500,
+      14000,
       CombatLoadout(
         [
           'teleporter_2',
@@ -437,20 +511,20 @@ enum SpecialEnemy {
     scaled: false,
   );
 
-  const SpecialEnemy(this.template, {this.actsAhead = 0, this.scaled = true});
+  const SpecialEnemy(this.template, {this.fightsAhead = 0, this.scaled = true});
 
   /// The share of its hull the Uploaded flagship has left when it reaches
   /// the captain.
   static const uploadedFlagshipHull = 0.55;
   final EnemyTemplate template;
 
-  /// How many acts ahead of the usual enemy this ship is scaled.
-  final int actsAhead;
+  /// How many fights ahead of the usual enemy this ship is scaled.
+  final int fightsAhead;
 
   /// Whether this ship grows with the brawl at all.
   final bool scaled;
 
   /// This ship at fight [round].
   EnemyTemplate at(int round) =>
-      scaled ? template.forAct(brawlAct(round) + actsAhead) : template;
+      scaled ? brawlScaled(template, round + fightsAhead) : template;
 }

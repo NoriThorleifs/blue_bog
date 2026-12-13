@@ -64,11 +64,14 @@ EVENTS = [
     # In Hell.
     ('hell_flesh', 'hell_flesh'),
     ('hell_hunter', 'icon_10'),
+    ('hell_ambush', 'hell_swarm'),
     ('hell_swarm', 'hell_swarm'),
     ('hell_still', 'hell_still'),
     ('hell_clocks', 'hell_clocks'),
     ('hell_barrier', 'hell_barrier'),
     ('hell_herald', 'hell_herald'),
+    # The sleeping behemoth on its hoard: the same beast as hell_flesh.
+    ('hell_hoard', 'hell_flesh'),
     ('hell_mourner', 'mourner_2'),
     # The end.
     ('satan', 'hell_satan'),

@@ -1,3 +1,4 @@
+import '../../combat/specials.dart';
 import '../brawl_events.dart';
 
 /// Hell, once per turn there.
@@ -67,6 +68,37 @@ final brawlHellEvents = <BrawlEvent>[
     ],
   ),
   BrawlEvent(
+    id: 'hell_ambush',
+    title: 'From below',
+    hell: true,
+    // Hell notices a ship more the longer it stays.
+    weight: (s) => 1 + 0.5 * s.hellTurns,
+    text:
+        'The sea under you bulges, and then it opens. Whatever lives down '
+        'there has been following your wake since you came in, and it has '
+        'decided you are food.',
+    choices: const [
+      Choice('Fight it', [
+        Outcome(
+          'It comes up through the brandy with its mouth open.',
+          effects: [Fight(demon: 1, tractorBeam: true)],
+        ),
+      ]),
+      Choice('Burn the engines and run', [
+        Outcome(
+          'You outrun it, just, with the engines screaming and the hull '
+          'cooking in the wash of them.',
+          weight: 2,
+          effects: [HullChange(-150)],
+        ),
+        Outcome(
+          'It is faster than anything that size should be.',
+          effects: [HullChange(-60), Fight(demon: 1, tractorBeam: true)],
+        ),
+      ]),
+    ],
+  ),
+  BrawlEvent(
     id: 'hell_swarm',
     title: 'Teeth in the dark',
     hell: true,
@@ -129,6 +161,7 @@ final brawlHellEvents = <BrawlEvent>[
     id: 'hell_clocks',
     title: 'Running backwards',
     hell: true,
+    condition: (s) => s.hellTurns >= 2,
     text:
         'Every clock on the bridge is running backwards, some of them '
         'faster than others. Somewhere out in the murk, something is '
@@ -167,6 +200,8 @@ final brawlHellEvents = <BrawlEvent>[
     id: 'hell_barrier',
     title: 'A glow in the murk',
     hell: true,
+    // No way back on the first turn: Hell has to be faced for a while.
+    condition: (s) => s.hellTurns >= 2,
     weight: (s) => 0.3 + 0.3 * s.hellTurns,
     text:
         'Far off, the faint blue line of a gateway pipe\'s barrier cuts '
@@ -192,12 +227,49 @@ final brawlHellEvents = <BrawlEvent>[
     ],
   ),
   BrawlEvent(
+    id: 'hell_hoard',
+    title: 'A hoard',
+    hell: true,
+    condition: (s) =>
+        s.hellTurns >= 2 &&
+        hellRelics.any((e) => s.loadout.copiesOf(e.id) == 0),
+    text:
+        'A behemoth sleeps curled around a drift of wreckage, the way a '
+        'dragon sleeps on gold. Among the hulls something still beats, and '
+        'something else is still hungry. The behemoth\'s eyes are closed. '
+        'Mostly.',
+    choices: const [
+      Choice(
+        'Take something, quietly',
+        consequence:
+            'You gain one of Hell\'s relics. If the behemoth wakes, it '
+            'won\'t let you go.',
+        [
+          Outcome(
+            'You get it aboard. Then the hoard shifts, and the behemoth '
+            'uncurls.',
+            weight: 2,
+            effects: [GainRelic(), Fight(demon: 2, tractorBeam: true)],
+          ),
+          Outcome(
+            'You get it aboard, and it does not wake. You do not wait to '
+            'see whether it will.',
+            effects: [GainRelic(), NoFight()],
+          ),
+        ],
+      ),
+      Choice('Let it sleep', [
+        Outcome('You leave the hoard to its keeper.', effects: [NoFight()]),
+      ]),
+    ],
+  ),
+  BrawlEvent(
     id: 'hell_herald',
     title: 'A herald',
     hell: true,
     // A full build draws it, sooner and far more often. Killing it then
     // brings its master.
-    condition: (s) => s.hellTurns >= (s.flags.contains(fullBuild) ? 1 : 3),
+    condition: (s) => s.hellTurns >= (s.flags.contains(fullBuild) ? 1 : 2),
     weight: (s) => s.flags.contains(fullBuild) ? 6 : 1,
     text:
         'A demon lord\'s herald crosses your bow, armoured in the hulls of '

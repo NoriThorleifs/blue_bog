@@ -1,6 +1,8 @@
 import 'equipment.dart';
+import 'specials.dart';
 
 export 'enemies.dart';
+export 'specials.dart';
 
 /// Starting numbers from `Combat and economy plan.md`. Tune with
 /// `dart run tool/combat_balance.dart`.
@@ -471,6 +473,7 @@ const hellClock = Equipment(
   family: 'hell_clock',
   tier: Tier.unique,
   boost: ChargeBoost(BoostScope.ship, 50, tag: CardTag.hellish),
+  hull: superFrameHull,
   headStart: 0.5,
   headStartTag: CardTag.hellish,
   awakens: CardTag.hellish,
@@ -579,7 +582,7 @@ const satanTrophy = Equipment(
   tier: Tier.unique,
   cooldown: 3,
   action: Hellfire(960, insulation: 100),
-  hull: 1200,
+  hull: 1200 + superFrameHull,
   price: 1200,
   tags: {CardTag.hellish},
   text:
@@ -597,6 +600,7 @@ const idunTrophy = Equipment(
   tier: Tier.unique,
   cooldown: 6,
   action: FissionMissile(1200),
+  hull: superFrameHull,
   ammo: {Ammo.missiles: 10},
   price: 1000,
   text:
@@ -613,7 +617,8 @@ const shiningHeadTrophy = Equipment(
   family: 'trophy_voice_below',
   tier: Tier.unique,
   cooldown: 3,
-  action: Broadcast(360, 9),
+  action: Broadcast(900, 9),
+  hull: superFrameHull,
   price: 1000,
   text:
       'The Neo Terrans called it the Radio Host: a voice under their capital '
@@ -622,6 +627,14 @@ const shiningHeadTrophy = Equipment(
 
 /// What each of a brawl's final bosses pays for beating it.
 const finalTrophies = [satanTrophy, idunTrophy, shiningHeadTrophy];
+
+/// Unique cards that stand in for a Super card in a full build (see
+/// `BrawlState.hasFullBuild`): the Hell Clock, the final trophies, the late
+/// specials and Hell's relics.
+final superUniques = {
+  hellClock.id,
+  for (final e in [...finalTrophies, ...lateSpecials, ...hellRelics]) e.id,
+};
 
 /// The final bosses' own versions of their trophies: weaker, so a captain
 /// at fight 27 can win, and never salvaged.
@@ -633,6 +646,7 @@ const bossWeapons = [
     tier: Tier.unique,
     cooldown: 8,
     action: FissionMissile(500),
+    hull: superFrameHull,
     ammo: {Ammo.missiles: 8},
     text: 'Lady Idun\'s. She keeps the good ones in reserve.',
   ),
@@ -642,7 +656,8 @@ const bossWeapons = [
     family: 'trophy_voice_below',
     tier: Tier.unique,
     cooldown: 4,
-    action: Broadcast(150, 3),
+    action: Broadcast(450, 3),
+    hull: superFrameHull,
     text: 'Shining-head, talking. It never stops talking.',
   ),
 ];
@@ -679,6 +694,8 @@ final equipmentCatalog = <String, Equipment>{
   for (final e in eliteTrophies) e.id: e,
   for (final e in finalTrophies) e.id: e,
   for (final e in bossWeapons) e.id: e,
+  for (final e in lateSpecials) e.id: e,
+  for (final e in hellRelics) e.id: e,
   boardingTeleporter.id: boardingTeleporter,
   duellingWard.id: duellingWard,
   for (final family in hellFamilies)

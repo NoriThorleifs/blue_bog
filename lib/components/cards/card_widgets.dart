@@ -34,11 +34,15 @@ Color cardColour(Equipment card) => switch (card.kind) {
     JamTeleports() => const Color(0xFFFF8F80),
     RailShot() => const Color(0xFFDCE4F0),
     Hellfire() => hellishRed,
+    Flame() => const Color(0xFFFF7A2E),
     ChargeShields() => const Color(0xFF7FA8FF),
     BuildDrone() => const Color(0xFF5CFF8A),
+    null when card.link != null => const Color(0xFFE8C66A),
     null when card.boost?.only == ChargeShields => const Color(0xFF7FA8FF),
     null when card.boost != null => const Color(0xFFFFE066),
     null when card.hellShielding > 0 => const Color(0xFFB07BFF),
+    null when card.tier == Tier.unique && card.has(CardTag.hellish) =>
+      hellishRed,
     null => const Color(0xFF9FB2C8),
   },
 };

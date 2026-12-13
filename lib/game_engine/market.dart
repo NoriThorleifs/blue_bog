@@ -59,6 +59,8 @@ class Market {
     bool tradingPost = false,
     List<EquipmentFamily> stock = equipmentFamilies,
     int? time,
+    List<Equipment> specials = const [],
+    double specialOdds = 0,
   }) {
     final offers = <Offer>[];
     final families = tradingPost
@@ -67,8 +69,13 @@ class Market {
               if (f.kind == CardKind.supplies) f,
           ]
         : stock;
+    final rare = [...specials];
     for (var i = 0; i < (tradingPost ? 4 : 18); i++) {
-      final card = rng.pick(families).tiers.first;
+      // Now and then a card offer is one of the [specials], if any are on
+      // the table, each at most once a roll.
+      final card = !tradingPost && rare.isNotEmpty && rng.chance(specialOdds)
+          ? rare.removeAt(rng.nextInt(rare.length))
+          : rng.pick(families).tiers.first;
       offers.add(
         Offer(card.id, (card.price * rng.rangeDouble(0.8, 1.2)).round()),
       );

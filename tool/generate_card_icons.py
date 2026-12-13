@@ -48,6 +48,8 @@ JAM = (255, 143, 128)
 RAIL = (220, 228, 240)
 FISSION = (255, 233, 168)
 BROADCAST = (255, 210, 122)
+LINK = (232, 198, 106)
+FLAME = (255, 122, 46)
 
 
 def p(x, y):
@@ -726,6 +728,113 @@ def gor_duelling_ward():
     i.save('gor_duelling_ward')
 
 
+# Late specials -------------------------------------------------------------------
+
+def special_mirror_process():
+    """Two triangles, one the mirror image of the other, and an arrow
+    turning clockwise between them."""
+    i = Icon(LINK)
+    poly(i, [(0.30, 0.20), (0.48, 0.52), (0.12, 0.52)], f=0.6)
+    poly(i, [(0.70, 0.48), (0.88, 0.80), (0.52, 0.80)], f=0.25)
+    arc(i, (0.20, 0.20, 0.80, 0.80), 300, 400, WHITE, 0.025)
+    poly(i, [(0.80, 0.56), (0.70, 0.62), (0.82, 0.68)], WHITE, 1, 0.01)
+    i.save('special_mirror_process')
+
+
+def special_gor_whetstone():
+    """A whetstone with a blade drawn across it, and sparks."""
+    i = Icon(LINK)
+    rect(i, (0.16, 0.56, 0.84, 0.74), SYSTEM, 0.5)
+    stroke(i, [(0.26, 0.30), (0.78, 0.54)], WHITE, 0.04)
+    stroke(i, [(0.20, 0.27), (0.30, 0.32)], LINK, 0.06)
+    for x, y in ((0.70, 0.40), (0.80, 0.44), (0.76, 0.34)):
+        stroke(i, [(x, y), (x + 0.04, y - 0.05)], (255, 230, 120), 0.015)
+    i.save('special_gor_whetstone')
+
+
+def special_counting_frame():
+    """Three rows of three beads, the third of each row lit."""
+    i = Icon(LINK)
+    rect(i, (0.16, 0.18, 0.84, 0.82), f=0.15)
+    for row in range(3):
+        y = 0.32 + row * 0.18
+        stroke(i, [(0.20, y), (0.80, y)], SYSTEM, 0.012)
+        for k in range(3):
+            x = 0.32 + k * 0.18
+            lit = k == 2
+            ellipse(i, (x - 0.06, y - 0.06, x + 0.06, y + 0.06),
+                    WHITE if lit else LINK, 0.9 if lit else 0.4, 0.012)
+    i.save('special_counting_frame')
+
+
+def special_bhrun_yoke():
+    """A yoke with two matching barrels hung under it."""
+    i = Icon(LINK)
+    arc(i, (0.14, 0.18, 0.86, 0.62), 190, 350, width=0.05)
+    for cx in (0.30, 0.70):
+        rect(i, (cx - 0.07, 0.44, cx + 0.07, 0.84), LASER, 0.45)
+        stroke(i, [(cx, 0.30), (cx, 0.44)], width=0.025)
+    i.save('special_bhrun_yoke')
+
+
+def special_rat_flamer():
+    """A fuel nozzle throwing a cone of fire."""
+    i = Icon(FLAME)
+    rect(i, (0.12, 0.56, 0.42, 0.70), SYSTEM, 0.5)
+    rect(i, (0.18, 0.66, 0.28, 0.84), SYSTEM, 0.5)
+    poly(i, [(0.42, 0.58), (0.88, 0.30), (0.92, 0.62), (0.42, 0.68)], f=0.55)
+    poly(i, [(0.46, 0.61), (0.78, 0.44), (0.80, 0.60), (0.46, 0.66)],
+         (255, 220, 120), 0.9, 0.01)
+    i.save('special_rat_flamer')
+
+
+# Hell's relics --------------------------------------------------------------------
+
+def relic_soul_furnace():
+    """A furnace mouth full of fire, with a wisp rising back out of it."""
+    i = Icon(HELL)
+    poly(i, [(0.20, 0.84), (0.20, 0.40), (0.50, 0.18), (0.80, 0.40),
+             (0.80, 0.84)], SYSTEM, 0.4)
+    ellipse(i, (0.32, 0.46, 0.68, 0.80), f=0.8)
+    stroke(i, [(0.50, 0.60), (0.44, 0.40), (0.56, 0.26), (0.50, 0.08)],
+           WHITE, 0.025)
+    i.save('relic_soul_furnace')
+
+
+def relic_behemoth_heart():
+    """A metal heart, riveted, still beating."""
+    i = Icon(HELL)
+    poly(i, [(0.50, 0.84), (0.16, 0.48), (0.18, 0.28), (0.34, 0.18),
+             (0.50, 0.30), (0.66, 0.18), (0.82, 0.28), (0.84, 0.48)], f=0.55)
+    for x, y in ((0.30, 0.38), (0.70, 0.38), (0.50, 0.66)):
+        ellipse(i, (x - 0.025, y - 0.025, x + 0.025, y + 0.025), SYSTEM, 1, 0.005)
+    stroke(i, [(0.10, 0.50), (0.32, 0.50), (0.40, 0.38), (0.50, 0.62),
+               (0.58, 0.50), (0.90, 0.50)], WHITE, 0.02)
+    i.save('relic_behemoth_heart')
+
+
+def relic_devourers_jaw():
+    """A jaw of teeth closing on a shield."""
+    i = Icon(HELL)
+    arc(i, (0.22, 0.30, 0.78, 0.86), 200, 340, SHIELD, 0.03)
+    for k in range(5):
+        x = 0.22 + k * 0.14
+        poly(i, [(x, 0.20), (x + 0.12, 0.20), (x + 0.06, 0.44)], WHITE, 0.8, 0.01)
+        poly(i, [(x, 0.80), (x + 0.12, 0.80), (x + 0.06, 0.58)], WHITE, 0.8, 0.01)
+    i.save('relic_devourers_jaw')
+
+
+def relic_chewers_tooth():
+    """One enormous tooth, cracked through a barrier line."""
+    i = Icon(HELL)
+    stroke(i, [(0.10, 0.50), (0.34, 0.50)], SHIELD, 0.03)
+    stroke(i, [(0.66, 0.50), (0.90, 0.50)], SHIELD, 0.03)
+    poly(i, [(0.34, 0.12), (0.66, 0.12), (0.62, 0.50), (0.50, 0.90),
+             (0.38, 0.50)], WHITE, 0.8, 0.02)
+    stroke(i, [(0.50, 0.22), (0.46, 0.40), (0.52, 0.56)], HELL, 0.015)
+    i.save('relic_chewers_tooth')
+
+
 ALL = [laser, missiles, teleporter, shield, fabricator, plating,
        ion, flak, repair, lance, rail, jammer,
        shield_capacitor, fire_control, capacitors, quick_fuzes,
@@ -737,7 +846,10 @@ ALL = [laser, missiles, teleporter, shield, fabricator, plating,
        mourner_grief_engine, hell_clock, trophy_last_vote,
        trophy_champions_bulwark, trophy_nanoforge, trophy_broken_seal,
        trophy_fission, trophy_voice_below, nobody_boarding_teleporter,
-       gor_duelling_ward]
+       gor_duelling_ward, special_mirror_process, special_gor_whetstone,
+       special_counting_frame, special_bhrun_yoke, special_rat_flamer,
+       relic_soul_furnace, relic_behemoth_heart, relic_devourers_jaw,
+       relic_chewers_tooth]
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

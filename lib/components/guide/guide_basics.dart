@@ -90,7 +90,9 @@ List<Widget> guideBasics() => [
         'card: sixteen times a basic card, and a bigger bonus. Every kind of '
         'card gets a different bonus, marked with a gold star: lasers charge '
         'faster, lances keep the damage they gain in every fight, plating '
-        'turns into armour, merged shops pay a flat sum. Tier marks on the '
+        'turns into armour, merged shops pay a flat sum. Merged equipment is '
+        'a bigger machine, too: each upgraded card adds 100 hull to its '
+        'ship, each super card 500, enemies\' included. Tier marks on the '
         'card show how far along it is.',
       ),
       GuideFigure(
@@ -101,8 +103,9 @@ List<Widget> guideBasics() => [
       ),
       GuideText(
         'Shops only sell basic cards, so hunting down the third copy is how a '
-        'ship grows. Upgraded and super cards also come out of wrecks. '
-        'Unique cards, like trophies from beating elite ships, never merge.',
+        'ship grows. Merged cards also come out of wrecks, though shot to '
+        'pieces: salvage is a tier lower than the enemy had it. Unique '
+        'cards, like trophies from beating elite ships, never merge.',
       ),
     ],
   ),

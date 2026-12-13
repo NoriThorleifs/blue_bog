@@ -42,8 +42,20 @@ class BrawlEngine {
   /// jobs or story rewards to fall back on.
   static const startingBonus = 50;
 
-  /// Hull Hell's sea eats every turn.
-  static const hellCorrosion = 25;
+  /// Hull Hell's sea eats every turn, in percent of the ship's maximum
+  /// for every turn spent there so far: 4% the first turn, 8% the second,
+  /// and so on. At least [hellCorrosionMin].
+  static const hellCorrosionPercent = 4;
+  static const hellCorrosionMin = 100;
+
+  /// Demons are as tough as the usual enemy of the ship's fight, never of
+  /// one before [hellFloor], and two fights tougher for every turn in Hell:
+  /// an early ship that dives meets fight-14 demons at best.
+  static const hellFloor = 12;
+
+  /// Scrap from a demon, on top of what the usual enemy of its strength
+  /// would pay.
+  static const demonScrap = 1.5;
 
   /// The chance that something happens in transit, between a fight and the
   /// next dock, unless an event is due anyway.
@@ -81,12 +93,15 @@ class BrawlEngine {
     );
   }
 
+  /// A shop's stock. From fight [specialsFrom] it may stock late specials
+  /// the ship doesn't already carry ([owned]).
   Market _roll(
     String station,
     GameRng rng,
     int seed,
     int round, {
     int rerolls = 0,
+    Iterable<String> owned = const [],
   }) => Market.roll(
     station,
     rng,
@@ -94,6 +109,13 @@ class BrawlEngine {
     rerolls: rerolls,
     stock: brawlFamilies,
     time: round,
+    specials: round < specialsFrom
+        ? const []
+        : [
+            for (final e in lateSpecials)
+              if (!owned.map(baseId).contains(e.id)) e,
+          ],
+    specialOdds: specialOdds,
   );
 
   /// The supply shock at the station right now, if any.
@@ -106,12 +128,20 @@ class BrawlEngine {
   int sellValue(BrawlState s, String id) =>
       sellPrice(equipmentById(id), s.station, s.seed, time: s.round);
 
-  /// A demon from [demons], tougher the further along the brawl is and the
-  /// longer the ship has been in Hell.
-  EnemyTemplate demonFor(BrawlState s, int index) {
-    final level = s.round + s.hellTurns;
-    return demons[index].forAct(1 + (level - 1) ~/ 5);
-  }
+  /// The fight whose usual enemy a demon matches right now: see
+  /// [hellFloor].
+  int demonLevel(BrawlState s) => max(s.round, hellFloor) + 2 * s.hellTurns;
+
+  /// A demon from [demons], tougher the further along the brawl is and,
+  /// steeply, the longer the ship has been in Hell.
+  EnemyTemplate demonFor(BrawlState s, int index) =>
+      brawlScaled(demons[index], demonLevel(s));
+
+  /// What Hell's sea eats this turn: see [hellCorrosionPercent].
+  int corrosion(BrawlState s) => max(
+    hellCorrosionMin,
+    s.stats.maxHull * hellCorrosionPercent * s.hellTurns ~/ 100,
+  );
 
   /// The ship [plan] sends against the captain.
   EnemyTemplate enemyFor(BrawlState s, Fight plan) => switch (plan) {
@@ -239,6 +269,7 @@ class BrawlEngine {
           s.seed,
           s.round,
           rerolls: s.market.rerolls + 1,
+          owned: s.loadout.all,
         );
     });
   }
@@ -513,9 +544,9 @@ class BrawlEngine {
   }
 
   void _hellTurn(BrawlState s, GameRng rng) {
-    s
-      ..hellTurns += 1
-      ..hull -= hellCorrosion;
+    s.hellTurns += 1;
+    final eaten = corrosion(s);
+    s.hull -= eaten;
     if (s.hull <= 0) {
       s
         ..hull = 0
@@ -523,7 +554,7 @@ class BrawlEngine {
         ..log.add('Hell\'s sea ate through the last of the hull.');
       return;
     }
-    s.log.add('The sea eats $hellCorrosion hull. There is no shipyard here.');
+    s.log.add('The sea eats $eaten hull. There is no shipyard here.');
     _pickEvent(s, rng);
   }
 
@@ -552,7 +583,7 @@ class BrawlEngine {
       for (final id in brawlStations.keys)
         if (id != s.station) id,
     ]);
-    s.market = _roll(s.station, rng, s.seed, s.round);
+    s.market = _roll(s.station, rng, s.seed, s.round, owned: s.loadout.all);
     s.log.add('Docked at ${s.stationName}.');
     _tendColony(s, rng);
     if (supply(s) case final shock?) {
@@ -688,6 +719,29 @@ class BrawlEngine {
     ),
   };
 
+  /// The relic demon [index] carries, if the ship doesn't have it yet. The
+  /// herald carries any relic still missing.
+  static String? relicFor(BrawlState s, int index, GameRng rng) {
+    bool missing(String id) => s.loadout.copiesOf(id) == 0;
+    final own = demonRelics[index]!;
+    if (missing(own)) return own;
+    if (index != heraldDemon) return null;
+    final rest = [
+      for (final e in hellRelics)
+        if (missing(e.id)) e.id,
+    ];
+    return rest.isEmpty ? null : rng.pick(rest);
+  }
+
+  /// What salvage of a card the enemy had fitted comes out as: a tier
+  /// lower, since it's been shot to pieces. Otherwise late enemies' Super
+  /// cards would hand out full builds.
+  static String battered(String id) {
+    final card = equipmentById(id);
+    if (card.tier == Tier.basic || card.tier == Tier.unique) return id;
+    return '${card.family}_${card.tier.index}';
+  }
+
   /// Fights [plan]. Winning pays scrap and maybe salvage; breaking away at
   /// the time limit pays nothing. Losing ends the brawl.
   void _fight(BrawlState s, GameRng rng, Fight plan) {
@@ -728,15 +782,20 @@ class BrawlEngine {
     switch (result.outcome) {
       case CombatOutcome.win:
         s.fightsWon += 1;
-        scrap = (foe.maxHull ~/ (demon ? 6 : 10) * plan.scrap).round();
+        final base = demon
+            ? (brawlScrap(foe.maxHull, demonLevel(s)) * demonScrap).round()
+            : brawlScrap(foe.maxHull, s.round + plan.roundsAhead);
+        scrap = (base * plan.scrap).round();
         s.credits += scrap + plan.winCredits;
         s.log.add(
           'Destroyed the ${enemy.name} and scrapped it for $scrap cr'
           '${plan.winCredits > 0 ? ', plus ${plan.winCredits} cr for the job' : ''}.',
         );
-        for (final id in enemy.loadout.slots.whereType<String>()) {
-          if (equipmentById(id).tier == Tier.unique) continue;
+        for (final fitted in enemy.loadout.slots.whereType<String>()) {
+          if (equipmentById(fitted).tier == Tier.unique) continue;
           if (!rng.chance(demon ? 0.35 : 0.25)) continue;
+          // Hell's own cards come out of a demon whole.
+          final id = demon ? fitted : battered(fitted);
           final merges = s.loadout.add(id);
           if (merges == null) {
             s.wreckage.add(id);
@@ -749,6 +808,13 @@ class BrawlEngine {
         }
         for (final id in plan.winCards) {
           gainCard(s, id, s.log, force: true);
+        }
+        if (plan.demon case final d?
+            when d == heraldDemon || rng.chance(relicOdds)) {
+          if (relicFor(s, d, rng) case final relic?) {
+            s.log.add('It was carrying something.');
+            gainCard(s, relic, s.log);
+          }
         }
         for (final id in enemy.cargo) {
           if (s.loadout.add(id) == null) {

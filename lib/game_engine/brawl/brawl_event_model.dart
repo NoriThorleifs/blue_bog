@@ -39,6 +39,11 @@ class GainCopy extends BrawlEffect {
   const GainCopy();
 }
 
+/// One of Hell's relics the ship doesn't have yet, at random.
+class GainRelic extends BrawlEffect {
+  const GainRelic();
+}
+
 /// Ammunition for a random launcher in the triforce, at its tier.
 class GainAmmo extends BrawlEffect {
   const GainAmmo();

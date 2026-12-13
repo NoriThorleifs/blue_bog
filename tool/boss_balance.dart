@@ -221,15 +221,21 @@ CombatResult duel(
 
 String pct(int n, int of) => '${(100 * n / of).round()}%';
 
-/// Each boss: who it fights, with how many hull upgrades, starting at what
-/// share of its hull, and whether random builds fight it too.
+/// Each boss: the builds it fights, with how many hull upgrades, starting
+/// at what share of its hull, and whether random builds fight it too.
+/// Captains who build well reach fight 27 with a full build, so Lady Idun
+/// and Shining-head fight those as well as late ones.
 final bosses = {
-  'satan': (SpecialEnemy.satan, fullBuilds, fullUpgrades, 1.0, false),
-  'idun': (SpecialEnemy.idunFlagship, lateBuilds, lateUpgrades, 1.0, true),
+  'satan': (SpecialEnemy.satan, [(fullBuilds, fullUpgrades)], 1.0, false),
+  'idun': (
+    SpecialEnemy.idunFlagship,
+    [(lateBuilds, lateUpgrades), (fullBuilds, fullUpgrades)],
+    1.0,
+    true,
+  ),
   'shining-head': (
     SpecialEnemy.uploadedFlagship,
-    lateBuilds,
-    lateUpgrades,
+    [(lateBuilds, lateUpgrades), (fullBuilds, fullUpgrades)],
     SpecialEnemy.uploadedFlagshipHull,
     true,
   ),
@@ -246,7 +252,7 @@ void main(List<String> args) {
       ].where((b) => !b.loadout.all.contains('hell_clock')).take(randomBuilds),
   };
 
-  for (final MapEntry(key: id, value: (enemy, builds, upgrades, start, rand))
+  for (final MapEntry(key: id, value: (enemy, groups, start, rand))
       in bosses.entries) {
     if (only != null && id != only) continue;
     final base = enemy.template;
@@ -261,22 +267,30 @@ void main(List<String> args) {
         '${base.name} ($id), base hull $hull ($total in all'
         '${start < 1 ? ', starting at ${(start * 100).round()}%' : ''})',
       );
-      var wins = 0;
-      for (final MapEntry(key: name, value: (slots, hold)) in builds.entries) {
-        final r = duel(
-          boss,
-          CombatLoadout(slots, hold: hold),
-          upgrades,
-          startHull: start,
-        );
-        if (r.outcome == CombatOutcome.win) wins++;
+      for (final (builds, upgrades) in groups) {
         print(
-          '  ${name.padRight(20)} ${r.outcome.name.padRight(5)} in '
-          '${r.seconds.round().toString().padLeft(3)} s, hull left '
-          '${r.hull.toString().padLeft(4)}, boss left ${r.enemyHull}',
+          '  ${builds == fullBuilds ? 'Full' : 'Late'} builds, '
+          '$upgrades hull upgrades:',
         );
+        var wins = 0;
+        for (final MapEntry(key: name, value: (slots, hold))
+            in builds.entries) {
+          final you = CombatLoadout(slots, hold: hold);
+          final r = duel(boss, you, upgrades, startHull: start);
+          if (r.outcome == CombatOutcome.win) wins++;
+          final max = Combatant(
+            name: '',
+            loadout: you,
+            baseHull: baseHull + upgrades * ShipStats.hullPerUpgrade,
+          ).maxHull;
+          print(
+            '    ${name.padRight(20)} ${r.outcome.name.padRight(5)} in '
+            '${r.seconds.round().toString().padLeft(3)} s, hull left '
+            '${pct(r.hull, max).padLeft(4)}, boss left ${r.enemyHull}',
+          );
+        }
+        print('    builds won ${pct(wins, builds.length)}');
       }
-      print('  builds won ${pct(wins, builds.length)}');
       if (!rand) continue;
       for (final MapEntry(key: budget, value: builds) in random.entries) {
         var won = 0, n = 0;

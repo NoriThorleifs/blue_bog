@@ -22,16 +22,23 @@ final departureEvents = <BrawlEvent>[
           'end on schedule, where the usual trouble is waiting.',
         ),
       ]),
-      Choice('Wait for a bite, then dive through', [
-        Outcome(
-          'You time it to the bite. The teeth close a hair behind your '
-          'engines and the pipe heals shut at your back.\n\n'
-          'Outside the hull is an alcoholic sea full of metallic flesh. '
-          'The clocks on the bridge have started to disagree. There are no '
-          'stations here and no shipyards. You are in Hell, on purpose.',
-          effects: [EnterHell()],
-        ),
-      ]),
+      Choice(
+        'Wait for a bite, then dive through',
+        consequence:
+            'Into Hell: no shipyard, a sea that eats your hull every turn '
+            'and no way back on the first, and demons as tough as late '
+            'enemies. Relics for those who live.',
+        [
+          Outcome(
+            'You time it to the bite. The teeth close a hair behind your '
+            'engines and the pipe heals shut at your back.\n\n'
+            'Outside the hull is an alcoholic sea full of metallic flesh. '
+            'The clocks on the bridge have started to disagree. There are no '
+            'stations here and no shipyards. You are in Hell, on purpose.',
+            effects: [EnterHell()],
+          ),
+        ],
+      ),
     ],
   ),
   BrawlEvent(

@@ -71,6 +71,16 @@ void applyBrawlEffect(
       final moved = s.humans.count - before;
       if (moved > 0) lines.add('$moved humans joined the colony.');
       if (moved < 0) lines.add('${-moved} humans left the colony.');
+    case GainRelic():
+      final missing = [
+        for (final e in hellRelics)
+          if (s.loadout.copiesOf(e.id) == 0) e.id,
+      ];
+      if (missing.isEmpty) {
+        lines.add('There was nothing there you didn\'t already have.');
+      } else {
+        gainCard(s, rng.pick(missing), lines);
+      }
     case GainCopy():
       final cards = [
         for (final id in s.loadout.slots.whereType<String>())

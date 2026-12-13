@@ -55,6 +55,9 @@ List<Cue> battleCues(FightRecord record) {
       case CombatEventKind.hellfireHit:
         cue(launch, Sfx.hellfire, e.side, 0.8);
         cue(e.time, Sfx.explosionSmall, target, 0.6);
+      case CombatEventKind.flameHit:
+        cue(e.time, Sfx.hellfire, e.side, 0.7);
+        cue(e.time, Sfx.explosionSmall, target, 0.5);
       case CombatEventKind.ionHit:
         cue(e.time, Sfx.ion, e.side, 0.7);
       case CombatEventKind.flakHit || CombatEventKind.flakShrapnel:

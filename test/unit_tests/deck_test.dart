@@ -45,7 +45,7 @@ void main() {
       }
       expect(l.all, ['plating_3']);
       expect(equipmentById('plating_3').tier, Tier.superior);
-      expect(equipmentById('plating_3').hull, 1600);
+      expect(equipmentById('plating_3').hull, 1600 + superFrameHull);
       expect(equipmentById('plating_3').price, 9 * 30);
     });
 
@@ -278,9 +278,22 @@ void main() {
   group('the ship', () {
     test('every captain gets 500 hull, and plating adds to it', () {
       expect(ShipStats.of(Loadout()).maxHull, 500);
-      final plated = Loadout(slots: ['plating_2', ...List.filled(8, null)]);
-      expect(ShipStats.of(plated).maxHull, 900);
-      expect(ShipStats.of(plated, hullUpgrades: 2).maxHull, 1100);
+      final plated = Loadout(slots: ['plating_1', ...List.filled(8, null)]);
+      expect(ShipStats.of(plated).maxHull, 600);
+      expect(ShipStats.of(plated, hullUpgrades: 2).maxHull, 800);
+    });
+
+    test('merged cards are bigger machines: their frames add hull', () {
+      Loadout one(String id) => Loadout(slots: [id, ...List.filled(8, null)]);
+      expect(ShipStats.of(one('laser_1')).maxHull, 500);
+      expect(ShipStats.of(one('laser_2')).maxHull, 500 + frameHull[1]);
+      expect(ShipStats.of(one('laser_3')).maxHull, 500 + superFrameHull);
+      expect(ShipStats.of(one('plating_2')).maxHull, 500 + 400 + frameHull[1]);
+      // Supplies and cargo pods are crates, not machines.
+      expect(equipmentById('feedstock_3').hull, 0);
+      expect(equipmentById('cargo_pod_3').hull, 0);
+      // The Hell Clock stands in for a Super card.
+      expect(ShipStats.of(one('hell_clock')).maxHull, 500 + superFrameHull);
     });
 
     test('equipment in the hold does nothing', () {

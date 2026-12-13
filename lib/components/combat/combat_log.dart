@@ -45,6 +45,8 @@ class CombatLog extends StatelessWidget {
           CombatEventKind.hellfireHit =>
             '$who: $card burns through for ${e.value}, and scorches its own '
                 'hull',
+          CombatEventKind.flameHit =>
+            '$who: $card sets the hull alight for ${e.value}',
           CombatEventKind.shieldsCharged => '$who: shields at ${e.value}',
           CombatEventKind.droneBuilt => '$who: drones out: ${e.value}',
           CombatEventKind.outOfAmmo => '$who: $card is out of ammunition',

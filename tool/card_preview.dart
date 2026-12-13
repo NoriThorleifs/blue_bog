@@ -52,6 +52,13 @@ class _CardPreviewState extends State<_CardPreview> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          // Links: gold arrows to what each special works on, and dimmed
+          // specials that have nothing to work on.
+          for (final demo in _linkDemos)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Triforce(slots: demo),
+            ),
           for (var i = 0; i < triangles.length; i += 9)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -78,3 +85,30 @@ class _CardPreviewState extends State<_CardPreview> {
     );
   }
 }
+
+/// Every link at work, then a few that aren't: a frame off the top, a yoke
+/// over an odd pair, and a flamer beside a Hellish card.
+const _linkDemos = [
+  [
+    'special_mirror_process',
+    'laser_3',
+    'lance_3',
+    'special_counting_frame',
+    'laser_2',
+    'rail_2',
+    'special_bhrun_yoke',
+    'teeth_3',
+    'teeth_3',
+  ],
+  [
+    'laser_3',
+    'special_gor_whetstone',
+    'shield_3',
+    'laser_2',
+    'special_counting_frame',
+    'laser_2',
+    'special_rat_flamer',
+    'brimstone_3',
+    'special_bhrun_yoke',
+  ],
+];

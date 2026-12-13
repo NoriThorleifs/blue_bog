@@ -281,16 +281,36 @@ class Loadout {
   /// cards that fought.
   List<String> keepGrowth(List<int> shots) {
     final lines = <String>[];
+    // A whetstone hones the weapon clockwise from it, if that fired.
+    final gear = [
+      for (final id in slots) id == null ? null : equipmentById(id),
+    ];
+    final honed = List.filled(slotCount, 0);
+    for (var i = 0; i < slotCount; i++) {
+      if (gear[i]?.link case Hone(:final percent)) {
+        for (final t in linkTargets(gear, i)) {
+          if (t >= shots.length || shots[t] == 0) continue;
+          final card = gear[t]!;
+          honed[t] += (card.damage! - card.grown) * percent ~/ 100;
+        }
+      }
+    }
     for (var i = 0; i < slotCount && i < shots.length; i++) {
       final id = slots[i];
       if (id == null || shots[i] == 0) continue;
       final card = equipmentById(id);
-      final gain =
+      final veteran =
           card.perks.whereType<Veteran>().fold(0, (t, p) => t + p.perShot) *
           shots[i];
+      final gain = veteran + honed[i];
       if (gain == 0) continue;
       slots[i] = grownId(id, gain);
-      lines.add('${card.name} hits $gain harder for good.');
+      lines.add(
+        honed[i] > 0
+            ? '${card.name} hits $gain harder for good, honed on the '
+                  'whetstone.'
+            : '${card.name} hits $gain harder for good.',
+      );
     }
     return lines;
   }

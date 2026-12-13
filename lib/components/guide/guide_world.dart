@@ -149,19 +149,63 @@ List<Widget> guideWorld() => [
     ],
   ),
   const GuideSection(
+    icon: Icons.auto_awesome_outlined,
+    title: 'Late specials',
+    children: [
+      GuideText(
+        'From fight 13, now and then a shop stocks a special: a unique card '
+        'you won\'t find any other way. They\'re rare, so rerolling for one '
+        'is where late money goes. A shop never offers one you already have.',
+      ),
+      GuideText(
+        'Most of them work on the cards around them, so where you put them '
+        'matters. In each small triangle, clockwise runs from the top to the '
+        'bottom right to the bottom left. A gold arrow in the triforce shows '
+        'what a special is working on; a special with nothing to work on is '
+        'dimmed.',
+      ),
+      GuideCardRow([
+        ('special_mirror_process', 'Fires the card clockwise twice'),
+        ('special_gor_whetstone', 'Hones the card clockwise for good'),
+        ('special_counting_frame', 'On top: every third shot below hits ×4'),
+        ('special_bhrun_yoke', 'Drives a matched pair faster and harder'),
+      ]),
+      GuideText(
+        'The Fuel Rats\' flamer sprays a self-oxidising chemical that sets '
+        'the alcohol in a demon alight: it burns straight through anything of '
+        'Hell. Against anything else it\'s a weak laser. It won\'t fire '
+        'while anything Hellish is in your triforce, or it would set your own '
+        'ship on fire.',
+      ),
+      GuideCardRow([('special_rat_flamer', 'For hunting demons')]),
+    ],
+  ),
+  const GuideSection(
     icon: Icons.local_fire_department_outlined,
     title: 'Hell',
     children: [
       GuideText(
         'Sometimes something chews on the pipe as you leave a station. A '
         'captain mad enough can dive through the bite into Hell. There are no '
-        'stations there and no shipyard; Hell\'s sea eats 25 hull every turn, '
-        'and the demons are tough. Look for a way out.',
+        'stations there and no shipyard. Hell\'s sea eats at least 100 hull a '
+        'turn, more the longer you stay, and the demons are as tough as late '
+        'enemies even if you dive early, and get tougher every turn. There\'s '
+        'no way out on the first turn. An early ship that dives rarely comes '
+        'back.',
       ),
       GuideText(
         'What you find there is worth it: Hell\'s own cards, stronger for '
-        'their price than anything a station sells, and Hell Brandy.',
+        'their price than anything a station sells, Hell Brandy, and Hell\'s '
+        'relics. Demons sometimes carry a relic, the herald always does, and '
+        'a sleeping behemoth guards a hoard of them. A relic is worth '
+        'breaking up a finished build for.',
       ),
+      GuideCardRow([
+        ('relic_soul_furnace', 'Hellfire that feeds you'),
+        ('relic_behemoth_heart', 'Hull, regrowth, a second wind'),
+        ('relic_devourers_jaw', 'Through shields, slows the enemy'),
+        ('relic_chewers_tooth', 'Bites through wards'),
+      ]),
       GuideCardRow([
         (
           'brimstone_1',
@@ -212,9 +256,11 @@ List<Widget> guideWorld() => [
       ),
       GuideCardRow([('nobody_boarding_teleporter', 'Nobody\'s teleporter')]),
       GuideText(
-        'A brawl ends when you beat one of three final bosses. Each comes '
-        'with a tractor beam, and each pays a trophy better than any Super '
-        'card. Then retire a winner, or keep going for score against ships '
+        'From fight 11 the enemies grow with every fight: thicker hulls, and '
+        'their cards climb a tier at a time, until by fight 27 they carry '
+        'mostly super cards. A brawl ends when you beat one of three final '
+        'bosses, and they expect a finished build. Each comes with a tractor '
+        'beam, and each pays a trophy better than any Super card. Then retire a winner, or keep going for score against ships '
         'that get harder every fight, until one of them gets you.',
       ),
       GuideBullets([
@@ -226,8 +272,8 @@ List<Widget> guideWorld() => [
             'Shining-head\'s flagship, half wrecked from fighting through the '
             'Republic, and still very hard. Its broadcast goes through '
             'everything, and turns your drones against you.',
-        'Fill every slot of the triforce with Super cards (or the Hell '
-            'Clock) and the demon lord\'s herald comes looking for you in '
+        'Fill every slot of the triforce with Super cards (or unique cards: '
+            'the Hell Clock, relics, specials, trophies) and the demon lord\'s herald comes looking for you in '
             'Hell, far more often. Kill it, and Satan himself comes up out of '
             'Hell for you, whenever that is. He is the hardest of the three.',
       ]),

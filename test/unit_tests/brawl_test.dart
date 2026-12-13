@@ -125,6 +125,47 @@ void main() {
     }
   });
 
+  test('late enemies grow every fight, without a wall', () {
+    int tiers(EnemyTemplate e) => [
+      ...e.loadout.slots.whereType<String>(),
+      ...e.loadout.hold,
+    ].fold(0, (t, id) => t + equipmentById(id).tier.index);
+    for (final ship in [...brawlPools.last, ...lateArrivals]) {
+      for (var r = openingFights + 2; r <= brawlFinalFight; r++) {
+        final now = brawlScaled(ship, r);
+        final before = brawlScaled(ship, r - 1);
+        expect(now.hull, greaterThan(before.hull), reason: '${ship.name} $r');
+        // At most one card a tier per fight.
+        expect(tiers(now) - tiers(before), inInclusiveRange(0, 1));
+      }
+      // By the final fight they carry mostly Super cards.
+      final cards = brawlScaled(
+        ship,
+        brawlFinalFight,
+      ).loadout.slots.whereType<String>().map(equipmentById);
+      expect(
+        cards.where((c) => c.tier == Tier.superior).length,
+        greaterThan(cards.where((c) => c.tier != Tier.unique).length / 2),
+        reason: ship.name,
+      );
+    }
+  });
+
+  test('late scrap pays for the ship, not its growth', () {
+    final early = brawlScrap(1200, openingFights);
+    final late = brawlScrap(
+      (1200 * brawlHullScale(brawlFinalFight)).round(),
+      brawlFinalFight,
+    );
+    expect(late, closeTo(early, 2));
+  });
+
+  test('salvage comes out of a wreck a tier lower', () {
+    expect(BrawlEngine.battered('laser_3'), 'laser_2');
+    expect(BrawlEngine.battered('missiles_2'), 'missiles_1');
+    expect(BrawlEngine.battered('shield_1'), 'shield_1');
+  });
+
   test('the same ship never comes up twice in a row', () {
     for (var seed = 0; seed < 50; seed++) {
       for (var r = 2; r <= 20; r++) {
@@ -324,7 +365,7 @@ void main() {
       expect(s.plannedFight, isNull);
       s = engine.proceed(s..hull = 300);
       expect(s.hellTurns, 1);
-      expect(s.hull, 300 - BrawlEngine.hellCorrosion);
+      expect(s.hull, 300 - BrawlEngine.hellCorrosionMin);
       expect(s.currentEvent!.hell, isTrue);
       expect(engine.repairCost(s), isNull);
       expect(() => engine.reroll(s), throwsA(isA<IllegalMove>()));
@@ -846,8 +887,21 @@ void main() {
     test('at fight 27 a colony that likes you brings the Uploaded', () {
       final early = engine.launch(godRun(round: brawlFinalFight - 1));
       expect(early.event, isNot('uploaded_flagship'));
-      // No Hell Clock, so nothing fires before the first moment recorded.
-      final s = godRun(round: brawlFinalFight)..loadout.slots[4] = 'plating_3';
+      // A lasers-and-shields build with no Hell Clock, so nothing fires
+      // before the first moment recorded.
+      final s = godRun(round: brawlFinalFight);
+      s.loadout.slots.setAll(0, [
+        'laser_3',
+        'laser_3',
+        'fire_control_3',
+        'shield_3',
+        'shield_capacitor_3',
+        'shield_3',
+        'plating_3',
+        'fabricator_3',
+        'repair_3',
+      ]);
+      s.hull = s.stats.maxHull;
       expect(s.nextEnemy.name, 'The Ascension');
       final met = engine.launch(s);
       expect(met.event, 'uploaded_flagship');
@@ -892,9 +946,13 @@ void main() {
       for (var seed = 0; seed < 10; seed++) {
         // Against the same ship at the same act, without the growth.
         final enemy = brawlEnemy(brawlFinalFight + 10, seed);
-        final plain = [...brawlPools.last, ...lateArrivals]
-            .firstWhere((e) => e.name == enemy.name)
-            .forAct(brawlAct(brawlFinalFight + 10));
+        final plain = brawlScaled(
+          [
+            ...brawlPools.last,
+            ...lateArrivals,
+          ].firstWhere((e) => e.name == enemy.name),
+          brawlFinalFight + 10,
+        );
         expect(enemy.hull, greaterThan(plain.hull * 8));
       }
     });
