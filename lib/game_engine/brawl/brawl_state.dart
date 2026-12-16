@@ -217,8 +217,7 @@ class BrawlState {
 
   /// The final bosses beaten so far, first one first.
   List<String> get bossesBeaten => [
-    for (final flag in flags)
-      if (finalBossNames[flag] case final name?) name,
+    for (final flag in flags) ?finalBossNames[flag],
   ];
 
   /// A final boss has just been beaten, and the captain hasn't yet chosen

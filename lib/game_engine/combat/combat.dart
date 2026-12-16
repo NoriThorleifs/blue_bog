@@ -345,8 +345,7 @@ class _Side {
   /// Tags woken by every slotted card except the one in [slot].
   Iterable<CardTag> _awakeners(int slot) => [
     for (var j = 0; j < 9; j++)
-      if (j != slot)
-        if (gear[j]?.awakens case final tag?) tag,
+      if (j != slot) ?gear[j]?.awakens,
   ];
 
   final List<Equipment?> gear;
