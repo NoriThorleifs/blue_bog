@@ -1,7 +1,10 @@
 // ignore_for_file: avoid_print
 // The odds at each gambling table, played as well as it can be (see
 // tool/gambling_bot.dart): what a credit staked brings back on average,
-// and how often the house wins, the captain wins or it's a push.
+// and how often the house wins, the captain wins or it's a push. Blackjack
+// is dealt from a shoe that lasts, as at a station, for flat bettors and
+// for Hi-Lo counters who bet more when the count is high. The guide
+// (lib/components/guide/guide_gambling.dart) quotes these numbers.
 //
 //   dart run tool/gambling_odds.dart [hands per game]
 import 'package:blue_bog/game_engine/gambling/blackjack.dart';

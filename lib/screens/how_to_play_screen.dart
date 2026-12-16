@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../components/guide/guide_basics.dart';
+import '../components/guide/guide_gambling.dart';
 import '../components/guide/guide_world.dart';
 
 /// The user guide: the rules and ideas of the game, with the cards and
@@ -17,7 +18,7 @@ class HowToPlayScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
             padding: const EdgeInsets.all(12),
-            children: [...guideBasics(), ...guideWorld()],
+            children: [...guideBasics(), ...guideWorld(), ...guideGambling()],
           ),
         ),
       ),

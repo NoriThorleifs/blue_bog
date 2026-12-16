@@ -227,3 +227,44 @@ class GuideMergeChain extends StatelessWidget {
     return Column(children: [step(1), const SizedBox(height: 8), step(2)]);
   }
 }
+
+/// A small table: a header row, then rows of text, the first column
+/// read as the row's label.
+class GuideTable extends StatelessWidget {
+  const GuideTable(this.rows, {super.key});
+
+  /// The header first.
+  final List<List<String>> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: TableBorder(
+        horizontalInside: BorderSide(color: Palette.muted.withAlpha(60)),
+      ),
+      children: [
+        for (final (i, row) in rows.indexed)
+          TableRow(
+            children: [
+              for (final (j, cell) in row.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 4,
+                  ),
+                  child: Text(
+                    cell,
+                    textAlign: j == 0 ? TextAlign.start : TextAlign.center,
+                    style: i == 0
+                        ? text.labelMedium?.copyWith(color: Palette.gateway)
+                        : text.bodyMedium,
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}

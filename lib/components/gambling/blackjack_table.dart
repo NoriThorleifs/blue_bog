@@ -211,13 +211,21 @@ class _BlackjackTableState extends ConsumerState<BlackjackTable> {
       final cardWidth = min(box.maxHeight / 5.2 * cardAspect, 84.0);
       final cardHeight = cardWidth / cardAspect;
       final deckFrom = Offset(box.maxWidth - cardWidth, 0);
-      final dealt = hand == null ? 0 : _player + _dealer;
+      // The shoe lasts the visit: what's left of it, less the cards the
+      // table hasn't shown being dealt yet.
+      final left = hand == null
+          ? shoeDecks * 52
+          : hand.deck.length +
+                hand.player.length -
+                _player +
+                hand.dealer.length -
+                _dealer;
       return Stack(
         children: [
           Positioned(
             top: 16,
             right: 22,
-            child: DeckStack(cards: 52 - dealt, cardWidth: cardWidth * 0.7),
+            child: DeckStack(cards: left, cardWidth: cardWidth * 0.7),
           ),
           Column(
             children: [
@@ -499,6 +507,11 @@ class _HouseRules extends StatelessWidget {
       SizedBox(height: 4),
       Text(
         'Dealer stands on 17',
+        style: TextStyle(color: Colors.white38, letterSpacing: 2),
+      ),
+      SizedBox(height: 2),
+      Text(
+        'One deck · shuffled at $cutCard cards',
         style: TextStyle(color: Colors.white38, letterSpacing: 2),
       ),
     ],

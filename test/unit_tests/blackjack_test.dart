@@ -49,12 +49,13 @@ void main() {
     expect(isBlackjack([c(7), c(7), c(7)]), isFalse);
   });
 
-  test('a deal uses a full deck, two cards each', () {
+  test('a fresh shoe is one full deck, two cards each', () {
     final hand = Blackjack.deal(25, GameRng(3));
     expect(hand.player, hasLength(2));
     expect(hand.dealer, hasLength(2));
-    final all = {...hand.player, ...hand.dealer, ...hand.deck};
-    expect(all, hasLength(52));
+    final all = [...hand.player, ...hand.dealer, ...hand.deck];
+    expect(all, hasLength(52 * shoeDecks));
+    expect(all.toSet(), hasLength(52));
   });
 
   test('naturals settle on the deal', () {
@@ -128,11 +129,60 @@ void main() {
     expect(engine.launch(s).blackjack, isNull);
   });
 
-  test('basic strategy still leaves the house a little ahead', () {
+  group('the shoe', () {
+    test('lasts from hand to hand at a station', () {
+      var s = engine.dealBlackjack(at('orcha'), 25);
+      expect(s.blackjack!.shuffled, isTrue);
+      while (!s.blackjack!.over) {
+        s = engine.stand(s);
+      }
+      final left = s.blackjack!.deck;
+      s = engine.dealBlackjack(s, 25);
+      final next = s.blackjack!;
+      expect(next.shuffled, isFalse);
+      expect(
+        [next.player[0], next.dealer[0], next.player[1], next.dealer[1]],
+        [...left.take(4)],
+      );
+    });
+
+    test('is shuffled afresh once the cut card is out', () {
+      final rng = GameRng(4);
+      var h = Blackjack.deal(25, rng);
+      var hands = 1;
+      while (!h.shuffled || hands == 1) {
+        while (!h.over) {
+          h = h.stand();
+        }
+        final before = h.deck.length;
+        h = Blackjack.deal(25, rng, shoe: h.deck);
+        hands++;
+        if (h.shuffled) expect(before, lessThanOrEqualTo(cutCard));
+        if (!h.shuffled) expect(before, greaterThan(cutCard));
+      }
+      expect(hands, greaterThan(3));
+    });
+
+    test('is left behind with the station', () {
+      final s = engine.dealBlackjack(at('orcha'), 25);
+      expect(engine.launch(s).blackjack, isNull);
+    });
+
+    test('a freak hand that empties it still finishes', () {
+      // Nothing left to draw: the dealer shuffles what isn't on the table.
+      final h = table([2, 3], [2, 3]).hit().stand();
+      expect(h.over, isTrue);
+      expect(h.player, hasLength(3));
+      expect(h.dealer.length, greaterThan(2));
+    });
+  });
+
+  test('flat bets with basic strategy leave the house a little ahead', () {
     final rng = GameRng(21);
     var staked = 0, back = 0;
+    List<PlayingCard>? shoe;
     for (var i = 0; i < 200000; i++) {
-      var h = Blackjack.deal(100, rng);
+      var h = Blackjack.deal(100, rng, shoe: shoe);
       while (!h.over) {
         h = switch (basicStrategy(h, canDouble: true)) {
           Move.hit => h.hit(),
@@ -140,9 +190,10 @@ void main() {
           Move.double => h.doubleDown(),
         };
       }
+      shoe = h.deck;
       staked += h.stake;
       back += h.payout;
     }
-    expect(back / staked, inInclusiveRange(0.975, 0.995));
+    expect(back / staked, inInclusiveRange(0.97, 0.99));
   });
 }

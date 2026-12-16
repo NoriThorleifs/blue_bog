@@ -1,8 +1,8 @@
-/// Blackjack, the human card game, dealt from a shoe of [shoeDecks] decks
+/// Blackjack, the human card game, dealt from a shoe of [shoeDecks] deck
 /// that lasts the whole visit to a station: the dealer shuffles only when
-/// the cut card comes out ([cutCard] cards left) or a new captain sits
-/// down. So the cards gone tell a counter what's left, and the count is
-/// worth keeping.
+/// the cut card comes out ([cutCard] cards left), and the captain who
+/// leaves the station leaves the shoe behind. So the cards gone tell a
+/// counter what's left, and the count is worth keeping.
 ///
 /// - Get closer to 21 than the dealer without going over. Aces count 1 or
 ///   11, faces 10.
@@ -54,11 +54,14 @@ bool isBlackjack(List<PlayingCard> hand) =>
 const blackjackGoal = 21;
 
 /// Decks shuffled together into the shoe.
-const shoeDecks = 2;
+const shoeDecks = 1;
 
 /// The dealer shuffles a fresh shoe before a hand when this few cards are
-/// left: about the last quarter is never dealt.
-const cutCard = 26;
+/// left: the last quarter is never dealt. One deck dealt three quarters
+/// deep is a counter's game: flat bets give back about 98% of the stake,
+/// a counter who bets big only when the count is high a little over 100%
+/// (tool/gambling_odds.dart).
+const cutCard = 13;
 
 /// A fresh shoe of [shoeDecks] decks, shuffled.
 List<PlayingCard> freshShoe(GameRng rng) => rng.shuffled([
@@ -147,11 +150,7 @@ class Blackjack {
   /// hand, or from a fresh one if there's none or the cut card is out:
   /// the captain, the dealer, the captain, the dealer's hole card. A
   /// blackjack on either side ends the hand at once.
-  static Blackjack deal(
-    int stake,
-    GameRng rng, {
-    List<PlayingCard>? shoe,
-  }) {
+  static Blackjack deal(int stake, GameRng rng, {List<PlayingCard>? shoe}) {
     final shuffled = shoe == null || shoe.length <= cutCard;
     final deck = shuffled ? freshShoe(rng) : shoe;
     final player = [deck[0], deck[2]];
@@ -175,6 +174,7 @@ class Blackjack {
   /// Another card. Busting ends the hand; reaching 21 stands.
   Blackjack hit() {
     assert(!over);
+    final deck = _stocked;
     final player = [...this.player, deck.first];
     final next = _with(player: player, deck: deck.sublist(1));
     final total = handTotal(player);
@@ -194,8 +194,9 @@ class Blackjack {
   Blackjack stand() {
     assert(!over);
     final dealer = [...this.dealer];
-    var deck = this.deck;
+    var deck = _stocked;
     while (handTotal(dealer) < dealerStands) {
+      if (deck.isEmpty) deck = _restock(player, dealer);
       dealer.add(deck.first);
       deck = deck.sublist(1);
     }
@@ -207,6 +208,22 @@ class Blackjack {
         ? HandStatus.push
         : HandStatus.lost;
     return _with(dealer: dealer, deck: deck)._end(status);
+  }
+
+  /// The cards left, or if a freak hand has used them all, every card not
+  /// on the table, shuffled.
+  List<PlayingCard> get _stocked =>
+      deck.isEmpty ? _restock(player, dealer) : deck;
+
+  static List<PlayingCard> _restock(
+    List<PlayingCard> player,
+    List<PlayingCard> dealer,
+  ) {
+    final out = {...player, ...dealer};
+    return GameRng(out.fold(17, (h, c) => h * 31 + c.index)).shuffled([
+      for (var i = 0; i < 52; i++)
+        if (!out.contains(PlayingCard(i))) PlayingCard(i),
+    ]);
   }
 
   Blackjack _end(HandStatus status) => Blackjack(
