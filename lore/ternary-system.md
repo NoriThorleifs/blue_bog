@@ -11,6 +11,8 @@ If you have a lot of the same thing, it is expressed as the lowest power of thre
 If the remainder is able to be expressed as a power of three, the power is added to it and the remainder.
 If the numbers are more than 2 away from a power of three but the remainder is not divisible by 3 are expressed by adding a single or a couple.
 
+The Tern prefer whole numbers. When an amount won't come out whole, they switch to a smaller unit (a third of the old one) rather than break it. Humans work in decimals instead; see [[Human mathematics]].
+
 
 
 

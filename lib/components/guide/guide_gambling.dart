@@ -1,64 +1,81 @@
 import 'package:flutter/material.dart';
 
+import '../../functions/three_thirds/ternary_number_translator.dart';
+
 import '../../game_engine/gambling/blackjack.dart';
 import '../gambling/blackjack_cards.dart';
 import '../gambling/twenty_seven_tile.dart';
 import 'guide_widgets.dart';
 
-/// The guide's gambling lessons: how to play 27 well, how to count cards
-/// at blackjack, and the odds at roulette. The numbers come from
-/// tool/gambling_odds.dart; update them when a rule or payout changes.
+/// The guide's gambling lessons: counting in Tern, how to play 27 well,
+/// how to count cards at blackjack, and the odds at roulette. Only
+/// roulette's odds are given: at 27 and blackjack, finding out how much
+/// good play is worth is part of the game.
 List<Widget> guideGambling() => [
+  const GuideSection(
+    icon: Icons.change_history,
+    title: 'Counting in Tern',
+    children: [
+      GuideText(
+        'The Tern count everything in threes, and the 27 table speaks its '
+        'count in their words. One is a Single, two a Couple, three a '
+        'Three. Every power of three is holy: 9 is Holy 2 (three threes) '
+        'and 27 is Holy 3 (three nines). One past a holy number is unholy, '
+        'and two past it is sickly. Everything else is built from the '
+        'powers and Threes it holds, with a Single or a Couple left over.',
+      ),
+      _TernNumbers(),
+      GuideText(
+        'At 27 you lose the moment your count is one past a multiple of '
+        'three. In Tern words: a lone Single, anything Unholy, or anything '
+        'that ends in "and a Single". Land on a holy number and you win: '
+        'Holy 2 lets you walk away with a little, Holy 3 pays the most.',
+      ),
+    ],
+  ),
   const GuideSection(
     icon: Icons.change_history,
     title: '27: counting like the Ál',
     children: [
       GuideText(
         'Every table keeps a little of what is staked, but at 27 how you '
-        'play decides how much. A typical captain gets back about 85 '
-        'credits of every 100 staked. One who plays like an Ál gets back 98.',
+        'play decides how much. Most captains play it by feel. The Ál '
+        'play it by counting.',
       ),
       _Tiles(),
       GuideText(
         'The rule everything rests on: only one kind of tile can bust you '
-        'at any count, and it is never a Three.',
+        'at any count, and until the very end it is never a Three.',
       ),
       GuideTable([
-        ['Your count', 'Single (1)', 'Couple (2)', 'Three (3)'],
-        ['0, 3, 6 … 24', 'busts', 'safe', 'safe'],
-        ['2, 5, 8 … 23', 'safe', 'busts', 'safe'],
-        ['26', 'wins', 'busts', 'busts'],
+        ['Your count ends in', 'Single', 'Couple', 'Three'],
+        ['a Three, a Power, or is Holy', 'busts', 'safe', 'safe'],
+        ['a Couple, or is Sickly', 'safe', 'busts', 'safe'],
+        ['26, the very end', 'wins', 'busts', 'busts'],
       ]),
       GuideText(
-        'Lesson 1: don\'t walk away at 9. Walking pays 1.2 times your '
-        'stake, but counting on is worth more on average. Walk only when '
-        'few Threes are left, three or fewer: Threes are the safe tiles that '
-        'carry you to 27.',
+        'Lesson 1: don\'t be quick to walk away at Holy 2. Walking pays '
+        'only a little, and counting on toward Holy 3 is usually the better '
+        'bet. Walk when few Threes are left, three or fewer: Threes are the '
+        'safe tiles that carry you there.',
       ),
       GuideText(
         'Lesson 2: count the tiles. The game uses nine Singles, nine '
         'Couples and nine Threes. After every pick the whole triad turns '
         'over, and the two you didn\'t take are thrown out, so you can '
-        'always know what is left. The chance a face-down tile busts you is '
-        'the number of the dangerous kind left, divided by all the tiles '
-        'left. When the dangerous kind is nearly gone, a face-down tile is '
+        'always know what is left. Weigh a face-down tile by how many of the '
+        'dangerous kind are still out there against how many tiles are left '
+        'in all. When the dangerous kind is nearly gone, a face-down tile is '
         'almost safe. When the deck runs out, a fresh one is shuffled in and '
-        'the count starts over.',
+        'your tally of tiles starts over.',
       ),
       GuideText(
         'Lesson 3: look one step ahead. A safe face-up tile can still be a '
         'bad one. From 26 only a Single wins, so 26 is a trap: at 24, a '
         'face-up Couple walks you into it, while a face-down tile might be a '
-        'Three and an instant 27. If plenty of Threes are left, take your '
-        'chances face down. The same goes in the late teens.',
+        'Three and an instant Holy 3. If plenty of Threes are left, take '
+        'your chances face down. The same goes in the late teens.',
       ),
-      GuideTable([
-        ['How you play', 'Back per 100'],
-        ['Face-up unless it busts; walk at 9', '85'],
-        ['Refuse tiles that jump past 9', '75'],
-        ['Face-up unless it busts; never walk', '95'],
-        ['All three lessons', '98'],
-      ]),
     ],
   ),
   const GuideSection(
@@ -74,8 +91,8 @@ List<Widget> guideGambling() => [
       ),
       GuideText(
         'First, play every hand right. Basic strategy is how a hand should '
-        'be played from your cards and the dealer\'s face-up card. Played '
-        'this way, flat bets get back about 98 of every 100 staked.',
+        'be played from your cards and the dealer\'s face-up card. Counting '
+        'is worth nothing to a captain who plays the hands badly.',
       ),
       GuideBullets([
         'Hard 17 or more: stand. Hard 13 to 16: stand if the dealer shows '
@@ -105,19 +122,11 @@ List<Widget> guideGambling() => [
         'of the deck is left. With 26 cards left, half a deck, a running '
         'count of +2 is a true count of +4.',
       ),
-      GuideTable([
-        ['True count', 'Back per 100 staked'],
-        ['−3 or lower', '96'],
-        ['Around 0', '98'],
-        ['+2', '99.7'],
-        ['+4 or higher', '100.6, in your favour'],
-      ]),
       GuideBullets([
         'Bet the table minimum while the count is low.',
         'Raise to the top stake from a true count of +2.',
-        'At +4 or more the game is in your favour. That is the only time '
-            'going all in makes sense, and a counter who bets big only then '
-            'comes out a little ahead over many hands.',
+        'Save going all in, if you must, for a true count of +4 or more, '
+            'when the deck is richest in tens and aces.',
         'Counting changes the odds, not the luck. All in is still one hand.',
       ]),
     ],
@@ -223,4 +232,18 @@ class _HiLo extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The counts a game of 27 can reach, in Tern words, from the same
+/// translator the table uses.
+class _TernNumbers extends StatelessWidget {
+  const _TernNumbers();
+
+  static const _shown = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 18, 26, 27];
+
+  @override
+  Widget build(BuildContext context) => GuideTable([
+    const ['Count', 'In Tern'],
+    for (final n in _shown) ['$n', intToTernaryString(n)],
+  ]);
 }

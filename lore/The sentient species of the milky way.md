@@ -47,6 +47,7 @@ Notable characters:
 Humans:
 Industrious, friendly, aggressive.
 These mysterious beings originated in the solar system. The coordinates of the home world was intentionally scrubbed from their databases. The Humans claim it was to stop themselves from trying to go back home to their doomed system with a dying star, but most species agree that's bullshit. They're hiding something, we just don't know what.
+They do their math on crude machines while everyone else uses nanobots, and still get the answers: see [[Human mathematics]].
 Notable characters:
 - Odin the Hellacious, A.K.A. Odin Grönigen, who took the name when he married Sella Grönigen
 - Sella Grönigen, A.K.A. Seul-la

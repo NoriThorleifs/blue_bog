@@ -44,9 +44,7 @@ List<Widget> guideWorld() => [
         'over a multiple of three, walk away at 9, or go all the way to 27 '
         'for the big payout. The humans brought roulette and blackjack: get '
         'closer to 21 than the dealer, who stands on 17. Blackjack pays 6 '
-        'to 5. Every table favours the house a little: over many bets, '
-        'it wins about 51 times in 100. How to play each one well is at '
-        'the end of this guide.',
+        'to 5. How to play each one well is at the end of this guide.',
       ),
     ],
   ),
