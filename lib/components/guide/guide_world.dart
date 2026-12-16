@@ -258,7 +258,8 @@ List<Widget> guideWorld() => [
       GuideText(
         'He does his homework. He studies your ship as it leaves the dock and '
         'brings the defences that stop what it fires: shields for lasers, '
-        'drones for missiles, jammers for teleport bombs, at the tier of your '
+        'drones for missiles, jammers for teleport bombs and hellfire, at the '
+        'tier of your '
         'best gun, and one card he always brings against your species. Your '
         'sensors show what he brought. He never sees what\'s in your hold: '
         'swap a weapon he didn\'t prepare for into the triforce before the '

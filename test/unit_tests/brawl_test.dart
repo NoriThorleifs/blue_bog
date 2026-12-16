@@ -323,12 +323,11 @@ void main() {
       );
     });
 
-    test('no jammer for teleporters it can\'t stop', () {
-      final s = ship(
-        ['teleporter_3', 'teleporter_3', 'fire_control_3'],
-        hold: ['teleport_charges_3', 'teleport_charges_3'],
+    test('against Hell\'s fire he brings jammers', () {
+      expect(
+        kit(ship(['brimstone_2', 'brimstone_2', 'fire_control_2'])),
+        contains('jammer'),
       );
-      expect(kit(s), isNot(contains('jammer')));
     });
 
     test('his cards come at the tier of the ship\'s best weapon', () {

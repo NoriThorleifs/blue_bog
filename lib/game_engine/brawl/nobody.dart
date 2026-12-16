@@ -243,7 +243,7 @@ bool _answers(String family, Equipment weapon) => switch (family) {
     _ => false,
   },
   'fabricator' => weapon.action is FireMissile,
-  'jammer' => weapon.action is TeleportBomb && weapon.perk<JamProof>() == null,
+  'jammer' => weapon.action is TeleportBomb || weapon.action is Hellfire,
   _ => false,
 };
 

@@ -141,7 +141,7 @@ List<Widget> guideBasics() => [
         'teleporter_1',
         'stopped only by',
         'jammer_1',
-        'Teleport bombs go through shields and drones',
+        'Teleport bombs go through shields and drones. A jam stops hellfire too',
       ),
       GuideCounter(
         'ion_1',

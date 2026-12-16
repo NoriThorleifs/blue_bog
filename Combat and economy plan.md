@@ -82,7 +82,7 @@ Each family gains its own bonuses when it merges, on top of bigger numbers. The 
 | --- | --- | --- |
 | Laser | charges 20% faster | 40% faster; +3 damage for good per shot (Veteran) |
 | Missile rack | brings 6 missiles | brings 24; a missile a drone stops still hits for half |
-| Teleport bomb (×3/×9) | brings 1 charge | brings 3; can't be jammed |
+| Teleport bomb (×3/×9) | brings 1 charge | brings 3; jammed bombs still hit for half |
 | Shield generator (30/140/600) | charges 20% faster | 35% faster; charging full shields patches 40 hull |
 | Drone fabricator | drones repair +1 hull/s | +2 hull/s; brings 16 feedstock |
 | Hull plating | armour 4 (every hull hit 4 weaker, down to half) | armour 12 |
@@ -92,7 +92,7 @@ Each family gains its own bonuses when it merges, on top of bigger numbers. The 
 | Repair bay | patches 10 more each time this fight | 40 more; charges 25% faster |
 | Plasma lance | +2 damage for good per shot | +6; a quarter of each shot passes shields |
 | Rail cannon | charges 20% faster | and a deflected slug knocks the shields out |
-| Teleport jammer | charges 30% faster | and jammed bombs go off aboard the sender |
+| Teleport jammer | charges 30% faster | and jammed bombs and hellfire go off aboard the sender |
 | Fire control | weapons in the triangle hit 15% harder | 40% harder |
 | Capacitor bank | every card starts 15% charged | 35% |
 | Quick-arm fuzes | missiles in the triangle hit 20% harder | 50% harder |

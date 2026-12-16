@@ -283,7 +283,7 @@ class BattleEffects extends CustomPainter {
         paintImplosion(canvas, hit, colour, age, target.width * 0.2);
         paintRings(canvas, from, colour, age, 0.3, source.width * 0.06);
         paintNumber(canvas, hit, '-${e.value}', colour, age);
-      case CombatEventKind.teleportJammed:
+      case CombatEventKind.jammed:
         paintImplosion(canvas, hit, Palette.muted, age, target.width * 0.14);
         paintNumber(canvas, hit, 'jammed', Palette.muted, age, small: true);
       case CombatEventKind.flakHit || CombatEventKind.flakShrapnel:

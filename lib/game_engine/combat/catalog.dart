@@ -38,7 +38,7 @@ const equipmentFamilies = [
     scale: flatScale,
     perks: [
       [Stocked(Ammo.teleportCharges, 1)],
-      [Stocked(Ammo.teleportCharges, 3), JamProof()],
+      [Stocked(Ammo.teleportCharges, 3), ResistsJams()],
     ],
   ),
   EquipmentFamily(

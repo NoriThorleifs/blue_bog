@@ -60,8 +60,8 @@ class CombatLog extends StatelessWidget {
                 ? '$who: $card shrapnel is stopped by shields'
                 : '$who: $card shrapnel hits for ${e.value}',
           CombatEventKind.repaired => '$who: $card patches ${e.value} hull',
-          CombatEventKind.jamsReady => '$who: teleport jams ready: ${e.value}',
-          CombatEventKind.teleportJammed =>
+          CombatEventKind.jamsReady => '$who: jams ready: ${e.value}',
+          CombatEventKind.jammed =>
             '$who: $card is jammed and goes off harmlessly',
           CombatEventKind.railHit => '$who: $card slams home for ${e.value}',
           CombatEventKind.railDeflected =>

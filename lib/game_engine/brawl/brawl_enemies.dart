@@ -142,6 +142,22 @@ final brawlPools = <List<EnemyTemplate>>[
         hold: ['missile_crate_2'],
       ),
     ),
+    // Teleport bombs through everything but a jam: the late game's reason
+    // to carry a jammer, alongside Hell's fire.
+    EnemyTemplate(
+      'Unfortunate pipe-runner',
+      1000,
+      CombatLoadout.of(
+        [
+          'teleporter_1',
+          'teleporter_1',
+          'fire_control_1',
+          'shield_2',
+          'jammer_1',
+        ],
+        hold: ['teleport_charges_1', 'teleport_charges_1'],
+      ),
+    ),
     EnemyTemplate(
       'Uploaded interceptor',
       900,
@@ -439,7 +455,7 @@ enum SpecialEnemy {
   idunFlagship(
     EnemyTemplate(
       'The Matriarch',
-      12000,
+      12500,
       CombatLoadout(
         [
           'idun_fission',
@@ -450,7 +466,7 @@ enum SpecialEnemy {
           'fire_control_2',
           'shield_3',
           'plating_3',
-          'jammer_3',
+          null,
         ],
         hold: ['missile_crate_3'],
       ),
@@ -498,7 +514,7 @@ enum SpecialEnemy {
           'teleporter_2',
           'brimstone_3',
           'teeth_2',
-          'jammer_3',
+          'jammer_1',
           'ion_3',
           'flak_3',
           'brimstone_2',

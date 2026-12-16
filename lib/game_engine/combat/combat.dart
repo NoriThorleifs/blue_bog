@@ -80,7 +80,10 @@ enum CombatEventKind {
   /// Value is the hull repaired.
   repaired,
   jamsReady,
-  teleportJammed,
+
+  /// A teleport bomb or a hellfire blast an enemy jam stopped. Value is
+  /// the hit it stopped.
+  jammed,
 
   /// A hit the enemy's ward stopped. See [Equipment.ward].
   warded,
@@ -373,7 +376,7 @@ class _Side {
   /// Hull each drone out repairs a second.
   late final int droneRate;
 
-  /// The slot of a jammer that sends jammed bombs back, if any.
+  /// The slot of a jammer that sends what it jams back, if any.
   late final int? reflector;
 
   /// How long this ship's ward stays up after a hit, or 0 without one.
@@ -650,6 +653,21 @@ class _Side {
       return enemy._hurt(hit - absorbed);
     }
 
+    /// Teleport bombs and hellfire go through shields and drones, but not
+    /// through a jam the enemy has ready: it stops the [hit], all of it, or
+    /// half for a card that [ResistsJams]. A reflecting jammer sends what it
+    /// stopped home, as a [kind] hit. Returns what got through.
+    int jammed(int hit, CombatEventKind kind) {
+      if (enemy.jams <= 0) return hit;
+      enemy.jams--;
+      final through = card.perk<ResistsJams>() == null ? 0 : hit ~/ 2;
+      note(CombatEventKind.jammed, hit - through);
+      if (enemy.reflector case final back?) {
+        log.add(CombatEvent(time, 1 - side, back, kind, _hurt(hit - through)));
+      }
+      return through;
+    }
+
     switch (card.action!) {
       case FireLaser(:final damage):
         final taken = beam(_power(slot, damage));
@@ -684,24 +702,10 @@ class _Side {
           return note(CombatEventKind.outOfAmmo);
         }
         final hit = _power(slot, damage);
-        if (enemy.jams > 0 && card.perk<JamProof>() == null) {
-          enemy.jams--;
-          note(CombatEventKind.teleportJammed, hit);
-          // A reflecting jammer sends the bomb home.
-          if (enemy.reflector case final back?) {
-            log.add(
-              CombatEvent(
-                time,
-                1 - side,
-                back,
-                CombatEventKind.teleportHit,
-                _hurt(hit),
-              ),
-            );
-          }
-          return;
+        final through = jammed(hit, CombatEventKind.teleportHit);
+        if (through > 0) {
+          note(CombatEventKind.teleportHit, enemy._hurt(through));
         }
-        note(CombatEventKind.teleportHit, enemy._hurt(hit));
       case IonBlast(:final damage):
         final hit = _power(slot, damage);
         final stripped = min(enemy.shield, hit);
@@ -741,8 +745,12 @@ class _Side {
       case Hellfire():
         final hellfire = card.action! as Hellfire;
         final hit = _power(slot, hellfire.damage);
+        // Lit is lit: the shooter burns whether or not it gets through.
         hull -= hellfire.recoilFor(hit);
-        note(CombatEventKind.hellfireHit, enemy._hurt(hit));
+        final through = jammed(hit, CombatEventKind.hellfireHit);
+        if (through > 0) {
+          note(CombatEventKind.hellfireHit, enemy._hurt(through));
+        }
       case Board():
         enemy.hull = 0;
         note(CombatEventKind.boarded);

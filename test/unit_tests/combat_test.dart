@@ -410,7 +410,7 @@ void main() {
         ship(['teleporter_1', 'teleport_charges_1']),
         target(['jammer_1']),
       );
-      expect(by(r, 0, CombatEventKind.teleportJammed), isNotEmpty);
+      expect(by(r, 0, CombatEventKind.jammed), isNotEmpty);
       expect(by(r, 0, CombatEventKind.teleportHit), isEmpty);
       final boarded = fight(
         ship(['jammer_3', 'jammer_3']),
@@ -446,20 +446,46 @@ void main() {
       expect(atTwelve.value, equipmentById('missiles_3').damage! ~/ 2);
     });
 
+    test('super teleport bombs bring their own charges, and a jam stops only '
+        'half of one', () {
+      final r = fight(ship(['teleporter_3']), target(['jammer_1']));
+      final [jammed, hit, ...] = mine(r);
+      expect(jammed.kind, CombatEventKind.jammed);
+      expect(hit.kind, CombatEventKind.teleportHit);
+      expect(hit.value, greaterThan(0));
+      expect(hit.value, jammed.value);
+    });
+
     test(
-      'super teleport bombs bring their own charges and can\'t be jammed',
+      'a jam stops a blast of hellfire too, and the shooter still burns',
       () {
-        final r = fight(ship(['teleporter_3']), target(['jammer_1']));
-        expect(mine(r).first.kind, CombatEventKind.teleportHit);
+        final open = fight(ship(['brimstone_1']), target([]));
+        expect(mine(open).first.kind, CombatEventKind.hellfireHit);
+        // The jammer is ready from 6 s, after the first blast at 5 s.
+        final r = fight(ship(['brimstone_1']), target(['jammer_1']));
+        final jammed = mine(
+          r,
+        ).firstWhere((e) => e.kind == CombatEventKind.jammed);
+        final before = r.at(jammed.time - 0.1).hull.first;
+        expect(r.at(jammed.time).hull.first, lessThan(before));
       },
     );
+
+    test('a Null Lattice sends jammed hellfire home', () {
+      final r = fight(ship(['brimstone_1']), target(['jammer_3']));
+      expect(mine(r).first.kind, CombatEventKind.jammed);
+      final back = r.events.firstWhere(
+        (e) => e.side == 1 && e.kind != CombatEventKind.jamsReady,
+      );
+      expect(back.kind, CombatEventKind.hellfireHit);
+    });
 
     test('a Null Lattice sends jammed bombs home', () {
       final r = fight(
         ship(['teleporter_1', 'teleport_charges_1']),
         target(['jammer_3']),
       );
-      expect(mine(r).first.kind, CombatEventKind.teleportJammed);
+      expect(mine(r).first.kind, CombatEventKind.jammed);
       final back = r.events.firstWhere(
         (e) => e.side == 1 && e.kind != CombatEventKind.jamsReady,
       );

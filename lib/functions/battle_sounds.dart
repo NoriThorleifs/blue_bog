@@ -50,7 +50,7 @@ List<Cue> battleCues(FightRecord record) {
       case CombatEventKind.teleportHit:
         // The sound rises for a moment before its pop.
         cue(e.time - 0.15, Sfx.teleport, target);
-      case CombatEventKind.teleportJammed:
+      case CombatEventKind.jammed:
         cue(e.time - 0.15, Sfx.jammed, target);
       case CombatEventKind.hellfireHit:
         cue(launch, Sfx.hellfire, e.side, 0.8);

@@ -283,12 +283,12 @@ class Overpenetrate extends Perk {
       'A missile a drone stops still hits for half';
 }
 
-/// Its teleport bombs can't be jammed.
-class JamProof extends Perk {
-  const JamProof();
+/// A jam stops only half of its teleport bombs.
+class ResistsJams extends Perk {
+  const ResistsJams();
 
   @override
-  String describe(Action? action) => 'Its bombs can\'t be jammed';
+  String describe(Action? action) => 'A bomb a jam stops still hits for half';
 }
 
 /// When it charges shields that are already full, it patches [amount] hull
@@ -821,8 +821,12 @@ class Equipment {
           'Rail slug: $damage damage$every. Any shield at all deflects it',
         LanceShot(:final damage, :final ramp) =>
           'Lance: $damage damage$every, $ramp more each shot',
-        JamTeleports(count: 1) => 'Readies a teleport jam$every',
-        JamTeleports(:final count) => 'Readies $count teleport jams$every',
+        JamTeleports(count: 1) =>
+          'Readies a jam$every. A jam stops one teleport bomb or one '
+              'blast of hellfire',
+        JamTeleports(:final count) =>
+          'Readies $count jams$every. A jam stops one teleport bomb or one '
+              'blast of hellfire',
         Flame(:final damage, :final vsHell) =>
           'Flamer: $damage damage$every, blocked by shields. Against '
               'anything of Hell, $vsHell, through shields and drones',
