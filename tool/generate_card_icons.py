@@ -50,6 +50,11 @@ FISSION = (255, 233, 168)
 BROADCAST = (255, 210, 122)
 LINK = (232, 198, 106)
 FLAME = (255, 122, 46)
+FIRE = (255, 170, 90)
+GLINT = (255, 230, 120)
+STEEL = (200, 210, 225)
+EMBER_DARK = (40, 10, 25)
+VEIN = (255, 140, 180)
 
 
 def p(x, y):
@@ -130,6 +135,19 @@ def ngon(cx, cy, r, n, rot=-90):
     return [(cx + r * math.cos(math.radians(rot + k * 360 / n)),
              cy + r * math.sin(math.radians(rot + k * 360 / n)))
             for k in range(n)]
+
+
+def heart(cx, cy, w):
+    """A smooth heart about [w] wide centred on (cx, cy), clockwise from the
+    cusp at its top."""
+    pts = []
+    for k in range(0, 360, 6):
+        t = math.radians(k)
+        x = 16 * math.sin(t) ** 3
+        y = (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t)
+             - math.cos(4 * t))
+        pts.append((cx + x * w / 34, cy - y * w / 34))
+    return pts
 
 
 # Weapons and defences ---------------------------------------------------------
@@ -731,24 +749,31 @@ def gor_duelling_ward():
 # Late specials -------------------------------------------------------------------
 
 def special_mirror_process():
-    """Two triangles, one the mirror image of the other, and an arrow
-    turning clockwise between them."""
+    """A card firing, and the same shot again right behind it, under an
+    arrow turning clockwise."""
     i = Icon(LINK)
-    poly(i, [(0.30, 0.20), (0.48, 0.52), (0.12, 0.52)], f=0.6)
-    poly(i, [(0.70, 0.48), (0.88, 0.80), (0.52, 0.80)], f=0.25)
-    arc(i, (0.20, 0.20, 0.80, 0.80), 300, 400, WHITE, 0.025)
-    poly(i, [(0.80, 0.56), (0.70, 0.62), (0.82, 0.68)], WHITE, 1, 0.01)
+    poly(i, [(0.24, 0.30), (0.40, 0.60), (0.08, 0.60)], f=0.6)
+    for x0, c in ((0.48, WHITE), (0.66, LINK)):
+        stroke(i, [(x0, 0.32), (x0 + 0.14, 0.46), (x0, 0.60)], c, 0.055)
+    arc(i, (0.10, 0.08, 0.90, 0.88), 200, 330, WHITE, 0.022)
+    poly(i, [(0.84, 0.24), (0.86, 0.34), (0.76, 0.30)], WHITE, 1, 0.01)
     i.save('special_mirror_process')
 
 
 def special_gor_whetstone():
-    """A whetstone with a blade drawn across it, and sparks."""
+    """A blade point up on its stone, a glint on the edge and chevrons
+    climbing beside it: sharper every fight."""
     i = Icon(LINK)
-    rect(i, (0.16, 0.56, 0.84, 0.74), SYSTEM, 0.5)
-    stroke(i, [(0.26, 0.30), (0.78, 0.54)], WHITE, 0.04)
-    stroke(i, [(0.20, 0.27), (0.30, 0.32)], LINK, 0.06)
-    for x, y in ((0.70, 0.40), (0.80, 0.44), (0.76, 0.34)):
-        stroke(i, [(x, y), (x + 0.04, y - 0.05)], (255, 230, 120), 0.015)
+    rect(i, (0.12, 0.74, 0.72, 0.88), SYSTEM, 0.45, 0.02, r=0.02)
+    poly(i, [(0.40, 0.08), (0.48, 0.24), (0.48, 0.66), (0.32, 0.66),
+             (0.32, 0.24)], STEEL, 0.55, 0.015)
+    stroke(i, [(0.40, 0.08), (0.48, 0.24), (0.48, 0.66)], GLINT, 0.018)
+    rect(i, (0.24, 0.64, 0.56, 0.70), LINK, 0.6, 0.012, r=0.01)
+    poly(i, star(0.48, 0.26, 0.08, 0.02, 4), WHITE, 1, 0.004)
+    for k in range(3):
+        y = 0.58 - k * 0.16
+        stroke(i, [(0.66, y + 0.06), (0.76, y - 0.02), (0.86, y + 0.06)],
+               LINK, 0.03)
     i.save('special_gor_whetstone')
 
 
@@ -791,47 +816,88 @@ def special_rat_flamer():
 # Hell's relics --------------------------------------------------------------------
 
 def relic_soul_furnace():
-    """A furnace mouth full of fire, with a wisp rising back out of it."""
+    """A furnace door, fire low behind the grate, and a pair of eyes in the
+    dark above it looking back out."""
     i = Icon(HELL)
-    poly(i, [(0.20, 0.84), (0.20, 0.40), (0.50, 0.18), (0.80, 0.40),
-             (0.80, 0.84)], SYSTEM, 0.4)
-    ellipse(i, (0.32, 0.46, 0.68, 0.80), f=0.8)
-    stroke(i, [(0.50, 0.60), (0.44, 0.40), (0.56, 0.26), (0.50, 0.08)],
-           WHITE, 0.025)
+    # Back to front: the dark inside, the fire and the eyes, the grate,
+    # then the door's rim over the bars' ends and the bottom of the fire.
+    ellipse(i, (0.14, 0.14, 0.86, 0.86), EMBER_DARK, 1, 0.01)
+    flame(i, 0.5, 0.76, 0.40, HELL, 0.6)
+    flame(i, 0.5, 0.78, 0.22, FIRE, 0.85)
+    for x, tilt in ((0.38, 1), (0.62, -1)):
+        # Almond eyes, inner corners lower, with slit pupils.
+        eye = [(x - 0.09, 0.42 - 0.02 * tilt), (x - 0.04, 0.37),
+               (x + 0.04, 0.37), (x + 0.09, 0.42 + 0.02 * tilt),
+               (x + 0.04, 0.46), (x - 0.04, 0.46)]
+        poly(i, eye, GLINT, 0.95, 0.01)
+        ellipse(i, (x - 0.014, 0.37, x + 0.014, 0.46), EMBER_DARK, 1, 0.003)
+    for x in (0.32, 0.44, 0.56, 0.68):
+        stroke(i, [(x, 0.16), (x, 0.84)], SYSTEM, 0.022)
+    ellipse(i, (0.10, 0.10, 0.90, 0.90), shade(SYSTEM, 0.45), 0, 0.10)
+    ellipse(i, (0.10, 0.10, 0.90, 0.90), SYSTEM, 0, 0.03)
+    ellipse(i, (0.20, 0.20, 0.80, 0.80), SYSTEM, 0, 0.015)
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        x, y = 0.5 + 0.35 * math.cos(a), 0.5 + 0.35 * math.sin(a)
+        ellipse(i, (x - 0.018, y - 0.018, x + 0.018, y + 0.018), WHITE, 0.9,
+                0.004)
     i.save('relic_soul_furnace')
 
 
 def relic_behemoth_heart():
-    """A metal heart, riveted, still beating."""
+    """Half living flesh, half riveted iron, stitched down the middle."""
     i = Icon(HELL)
-    poly(i, [(0.50, 0.84), (0.16, 0.48), (0.18, 0.28), (0.34, 0.18),
-             (0.50, 0.30), (0.66, 0.18), (0.82, 0.28), (0.84, 0.48)], f=0.55)
-    for x, y in ((0.30, 0.38), (0.70, 0.38), (0.50, 0.66)):
-        ellipse(i, (x - 0.025, y - 0.025, x + 0.025, y + 0.025), SYSTEM, 1, 0.005)
-    stroke(i, [(0.10, 0.50), (0.32, 0.50), (0.40, 0.38), (0.50, 0.62),
-               (0.58, 0.50), (0.90, 0.50)], WHITE, 0.02)
+    cx, cy, w = 0.5, 0.52, 0.80
+    pts = heart(cx, cy, w)
+    poly(i, pts, SYSTEM, 0.45)
+    top, tip = cy - 5 * w / 34, cy + 17 * w / 34
+    # The heart runs clockwise from its top cusp, so its second half is the
+    # left side, from the bottom tip back up to the cusp.
+    poly(i, pts[len(pts) // 2:] + [(0.5, top), (0.5, tip)], f=0.6, width=0.02)
+    stroke(i, [(0.5, top), (0.5, tip)], WHITE, 0.018)
+    for k in range(5):
+        y = top + 0.06 + k * (tip - top - 0.16) / 4
+        stroke(i, [(0.45, y - 0.02), (0.55, y + 0.02)], WHITE, 0.014)
+    for x, y in ((0.64, 0.36), (0.74, 0.44), (0.64, 0.54), (0.60, 0.68)):
+        ellipse(i, (x - 0.02, y - 0.02, x + 0.02, y + 0.02), WHITE, 0.9, 0.004)
+    for vein in ([(0.22, 0.38), (0.30, 0.46), (0.28, 0.56)],
+                 [(0.36, 0.34), (0.40, 0.48), (0.36, 0.62)]):
+        stroke(i, vein, VEIN, 0.014)
     i.save('relic_behemoth_heart')
 
 
 def relic_devourers_jaw():
-    """A jaw of teeth closing on a shield."""
+    """A round maw, rings of teeth turned inward, a beam in its throat."""
     i = Icon(HELL)
-    arc(i, (0.22, 0.30, 0.78, 0.86), 200, 340, SHIELD, 0.03)
-    for k in range(5):
-        x = 0.22 + k * 0.14
-        poly(i, [(x, 0.20), (x + 0.12, 0.20), (x + 0.06, 0.44)], WHITE, 0.8, 0.01)
-        poly(i, [(x, 0.80), (x + 0.12, 0.80), (x + 0.06, 0.58)], WHITE, 0.8, 0.01)
+    ellipse(i, (0.08, 0.08, 0.92, 0.92), f=0.55, width=0.025)
+    ellipse(i, (0.20, 0.20, 0.80, 0.80), EMBER_DARK, 1, 0.015)
+    for ring, n, length, w, turn in ((0.36, 16, 0.10, 0.035, 0),
+                                     (0.24, 11, 0.07, 0.03, 8)):
+        for k in range(n):
+            a = math.radians(k * 360 / n + turn)
+            bx, by = 0.5 + ring * math.cos(a), 0.5 + ring * math.sin(a)
+            tx = 0.5 + (ring - length) * math.cos(a)
+            ty = 0.5 + (ring - length) * math.sin(a)
+            sx, sy = -math.sin(a) * w, math.cos(a) * w
+            poly(i, [(bx + sx, by + sy), (tx, ty), (bx - sx, by - sy)],
+                 WHITE, 0.85, 0.008)
+    ellipse(i, (0.43, 0.43, 0.57, 0.57), LASER, 0.9, 0.015)
+    ellipse(i, (0.47, 0.47, 0.53, 0.53), WHITE, 1, 0.005)
     i.save('relic_devourers_jaw')
 
 
 def relic_chewers_tooth():
-    """One enormous tooth, cracked through a barrier line."""
+    """A fang bitten clean through a ward's ring, shards flying."""
     i = Icon(HELL)
-    stroke(i, [(0.10, 0.50), (0.34, 0.50)], SHIELD, 0.03)
-    stroke(i, [(0.66, 0.50), (0.90, 0.50)], SHIELD, 0.03)
-    poly(i, [(0.34, 0.12), (0.66, 0.12), (0.62, 0.50), (0.50, 0.90),
-             (0.38, 0.50)], WHITE, 0.8, 0.02)
-    stroke(i, [(0.50, 0.22), (0.46, 0.40), (0.52, 0.56)], HELL, 0.015)
+    arc(i, (0.18, 0.24, 0.82, 0.88), 295, 425, SHIELD, 0.035)
+    arc(i, (0.18, 0.24, 0.82, 0.88), 115, 245, SHIELD, 0.035)
+    for x, y in ((0.30, 0.20), (0.70, 0.18), (0.30, 0.92), (0.68, 0.90)):
+        poly(i, [(x, y), (x + 0.05, y + 0.01), (x + 0.02, y + 0.05)],
+             SHIELD, 0.6, 0.008)
+    poly(i, [(0.38, 0.08), (0.64, 0.08), (0.62, 0.36), (0.56, 0.66),
+             (0.47, 0.92), (0.46, 0.62), (0.41, 0.34)], WHITE, 0.8, 0.022)
+    stroke(i, [(0.52, 0.16), (0.48, 0.32), (0.54, 0.46), (0.50, 0.60)],
+           HELL, 0.02)
     i.save('relic_chewers_tooth')
 
 
