@@ -6,8 +6,8 @@ Proof-of-concept placeholders, not final art. Writes
 concept_art/lane_<scene>_ai_generated.png (see the naming rule in
 CLAUDE.md); tool/generate_event_art.py cuts the event backdrops from them.
 
-    python3 tool/generate_lane_concepts.py          # every scene
-    python3 tool/generate_lane_concepts.py toll     # just these
+    uv run tool/generate_lane_concepts.py          # every scene
+    uv run tool/generate_lane_concepts.py toll     # just these
 
 The scenes, from lib/game_engine/brawl/events/departure_events.dart and
 elite_events.dart:
@@ -36,7 +36,7 @@ elite_events.dart:
 - ascension (uploaded_flagship): Shining-head's flagship at the end, holed
   bow to stern, the Republic's wrecks burning behind it.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import math

@@ -7,9 +7,9 @@ first if any concept is missing: generate_colony_, generate_workshop_,
 generate_lane_ and generate_hell_concepts.py, and the gate, Mourner and icon
 ones. lib/components/brawl/event_art.dart lists the same events.
 
-    python3 tool/generate_event_art.py
+    uv run tool/generate_event_art.py
 
-Needs Pillow.
+Needs Pillow: `uv run` installs it (pyproject.toml).
 """
 
 import os

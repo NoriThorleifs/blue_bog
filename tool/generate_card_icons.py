@@ -9,9 +9,9 @@ Icons are 320 px square: the largest card frame (the market grid) is about
 323 px across on the author's emulator, about 300 px inside its border, so
 320 px is just enough to show at full resolution without upscaling.
 
-    python3 tool/generate_card_icons.py
+    uv run tool/generate_card_icons.py
 
-Needs Pillow.
+Needs Pillow: `uv run` installs it (pyproject.toml).
 """
 
 import math

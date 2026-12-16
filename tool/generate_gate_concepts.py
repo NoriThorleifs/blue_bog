@@ -3,7 +3,7 @@
 Proof-of-concept placeholders, not final art. Writes
 concept_art/gate_<n>_ai_generated.png (see the naming rule in CLAUDE.md).
 
-    python3 tool/generate_gate_concepts.py
+    uv run tool/generate_gate_concepts.py
 
 From lore/how FTL works.md: gates are ancient circular relics that exist at the
 same point in both dimensions. Approaching one fades a ship into the other
@@ -13,7 +13,7 @@ the other out. The top third is split again by a flipped divider: the part
 nearest the middle is for emergencies, the top left and right are drone
 lanes. Up to four gates share a star, about 1 AU apart.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import math

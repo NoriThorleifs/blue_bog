@@ -39,17 +39,17 @@ dart run tool/enemy_balance.dart          # brawl enemy pools: each ship vs rand
 dart run tool/hell_dive.dart 120 3        # builder bots dive into Hell at fights 4–24 and stay 3 turns: deaths and relics brought home
 dart run tool/special_value.dart          # each late special and Hell relic swapped into each full build (with one rearranging swap): gauntlet of late ships, bosses and demons
 dart run tool/boss_balance.dart           # the three final bosses vs full builds (and Idun and Shining-head vs late builds too) (args: a boss, then other base hulls)
-python3 tool/generate_galaxy.py           # regenerate assets/galaxy_ai_generated.jpg
-python3 tool/generate_card_icons.py       # regenerate assets/cards/*_ai_generated.png
-python3 tool/generate_sounds.py           # regenerate assets/sounds/*_ai_generated.wav (synthesised, numpy + scipy)
-python3 tool/generate_mourner_concepts.py # concept_art/mourner_*_ai_generated.png
-python3 tool/generate_gate_concepts.py    # concept_art/gate_*_ai_generated.png
-python3 tool/generate_icon_concepts.py    # concept_art/icon_*_ai_generated.png, the species portraits (assets/species/) and the app icon (--icon N picks the mockup)
-python3 tool/generate_colony_concepts.py  # concept_art/colony_*: the colony's events (scene names as args to redo just those)
-python3 tool/generate_workshop_concepts.py # concept_art/colony_*: the workshops' events
-python3 tool/generate_lane_concepts.py    # concept_art/lane_*: departure events and elites
-python3 tool/generate_hell_concepts.py    # concept_art/hell_*: Hell's events and Satan (all four share tool/concept_kit.py)
-python3 tool/generate_event_art.py        # assets/events/<event id>_ai_generated.jpg, every event's backdrop, cut from concept_art/
+uv run tool/generate_galaxy.py           # regenerate assets/galaxy_ai_generated.jpg
+uv run tool/generate_card_icons.py       # regenerate assets/cards/*_ai_generated.png
+uv run tool/generate_sounds.py           # regenerate assets/sounds/*_ai_generated.wav (synthesised, numpy + scipy)
+uv run tool/generate_mourner_concepts.py # concept_art/mourner_*_ai_generated.png
+uv run tool/generate_gate_concepts.py    # concept_art/gate_*_ai_generated.png
+uv run tool/generate_icon_concepts.py    # concept_art/icon_*_ai_generated.png, the species portraits (assets/species/) and the app icon (--icon N picks the mockup)
+uv run tool/generate_colony_concepts.py  # concept_art/colony_*: the colony's events (scene names as args to redo just those)
+uv run tool/generate_workshop_concepts.py # concept_art/colony_*: the workshops' events
+uv run tool/generate_lane_concepts.py    # concept_art/lane_*: departure events and elites
+uv run tool/generate_hell_concepts.py    # concept_art/hell_*: Hell's events and Satan (all four share tool/concept_kit.py)
+uv run tool/generate_event_art.py        # assets/events/<event id>_ai_generated.jpg, every event's backdrop, cut from concept_art/
 dart run flutter_launcher_icons           # write the app icon's sizes for every platform but Linux
 flutter run -d emulator-5554              # the author's test device
 flutter run -d linux -t tool/combat_preview.dart --dart-define=FIGHT=hell  # combat replay on a sample fight (ark, hell, rail, nobody)
@@ -64,6 +64,7 @@ flutter run -d emulator-5554 -t tool/card_preview.dart  # every card at shop and
 - Idiomatic modern Dart in our own style. `GEMINI.MD` was a leftover from an older tool and has been deleted; don't follow its rules (e.g. arrow functions are fine).
 - Verify UI on the Android emulator, phone-sized, not on web or desktop.
 - `dart format` after edits. The formatter rewraps lines, so string-match edits against the current file contents.
+- The Python asset generators (`tool/*.py`) are managed with uv: dependencies in `pyproject.toml` and `uv.lock` (both committed), Python version in `.python-version`. Run them with `uv run tool/<script>.py`, which creates `.venv/` and installs what's missing; add a dependency with `uv add <package>`, never with pip.
 - Never `pkill -f` with a pattern that also matches your own shell command line: it kills the command itself (exit 144).
 - The game engine (`lib/game_engine/`) is pure Dart with no Flutter imports, so tools can run it headlessly. Keep it that way.
 - All randomness goes through `GameRng` (seeded, state in `RunState.rngState`). Combat is deterministic.

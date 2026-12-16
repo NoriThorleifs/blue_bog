@@ -6,8 +6,8 @@ Proof-of-concept placeholders, not final art. Writes
 concept_art/colony_<scene>_ai_generated.png (see the naming rule in
 CLAUDE.md); tool/generate_event_art.py cuts the event backdrops from them.
 
-    python3 tool/generate_workshop_concepts.py          # every scene
-    python3 tool/generate_workshop_concepts.py rifles   # just these
+    uv run tool/generate_workshop_concepts.py          # every scene
+    uv run tool/generate_workshop_concepts.py rifles   # just these
 
 The scenes, from the events in lib/game_engine/brawl/events/:
 
@@ -24,7 +24,7 @@ The scenes, from the events in lib/game_engine/brawl/events/:
 - double_shift (gift_double_shift): a cut through the hull, the crawlspace
   crews in every duct, torches lit, patching the damage.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import math

@@ -7,8 +7,8 @@ concept_art/colony_<scene>_ai_generated.png (see the naming rule in
 CLAUDE.md); tool/generate_event_art.py cuts the event backdrops from them.
 The workshops' events are in generate_workshop_concepts.py.
 
-    python3 tool/generate_colony_concepts.py          # every scene
-    python3 tool/generate_colony_concepts.py draft    # just these
+    uv run tool/generate_colony_concepts.py          # every scene
+    uv run tool/generate_colony_concepts.py draft    # just these
 
 The scenes, from the events in lib/game_engine/brawl/events/:
 
@@ -41,7 +41,8 @@ The scenes, from the events in lib/game_engine/brawl/events/:
   away from the ship to Lady Idun's flagship.
 
 Humans are just humans (lore/How the species look.md): suits, helmets and
-kit, nothing alien. Needs numpy, scipy and Pillow.
+kit, nothing alien. Needs numpy, scipy and Pillow: `uv run` installs them
+(pyproject.toml).
 """
 
 import math

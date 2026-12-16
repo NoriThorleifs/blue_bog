@@ -15,8 +15,8 @@ icon in assets/icon/:
   emblem is shrunk a little more, so it stays inside the circle every
   launcher's mask keeps (33 of the canvas's 108 dp from the middle).
 
-    python3 tool/generate_icon_concepts.py          # icon from mockup 1
-    python3 tool/generate_icon_concepts.py --icon 4 # icon from mockup 4
+    uv run tool/generate_icon_concepts.py          # icon from mockup 1
+    uv run tool/generate_icon_concepts.py --icon 4 # icon from mockup 4
     dart run flutter_launcher_icons                 # then write every size
 
 The mockups, from lore/ and the author's own picture of each species:
@@ -39,7 +39,7 @@ The mockups, from lore/ and the author's own picture of each species:
 11. The Havi: ethereal and godlike, an amoeba-like cloud of golden smoke
     and gel.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import argparse

@@ -5,9 +5,9 @@ and envelopes, no samples.
 They are proof-of-concept placeholders like the card art; a sound designer
 can replace any file by dropping in one with the same name.
 
-    python3 tool/generate_sounds.py
+    uv run tool/generate_sounds.py
 
-Needs numpy and scipy.
+Needs numpy and scipy: `uv run` installs them (pyproject.toml).
 """
 
 import os

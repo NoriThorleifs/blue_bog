@@ -3,9 +3,9 @@
 The image uses the same coordinate space as the game (2970 px square, core at
 (1486, 1400), Sol at (1488, 2308)), so map positions line up with it.
 
-    python3 tool/generate_galaxy.py [seed]
+    uv run tool/generate_galaxy.py [seed]
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import sys

@@ -1,0 +1,19 @@
+# The Python side of Blue Bog: the asset generators in tool/*.py that draw
+# the placeholder art, card icons and sound effects. Not a package, just
+# their dependencies, managed with uv:
+#
+#   uv run tool/generate_card_icons.py    # installs what's missing, then runs
+#   uv add <package>                      # a new dependency, into uv.lock too
+[project]
+name = "blue-bog-tools"
+version = "0.1.0"
+description = "Asset generators for Blue Bog: placeholder art, card icons and sounds."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "scipy>=1.11",
+]
+
+[tool.uv]
+package = false

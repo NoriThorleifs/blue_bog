@@ -5,8 +5,8 @@ Proof-of-concept placeholders, not final art. Writes
 concept_art/hell_<scene>_ai_generated.png (see the naming rule in
 CLAUDE.md); tool/generate_event_art.py cuts the event backdrops from them.
 
-    python3 tool/generate_hell_concepts.py          # every scene
-    python3 tool/generate_hell_concepts.py satan    # just these
+    uv run tool/generate_hell_concepts.py          # every scene
+    uv run tool/generate_hell_concepts.py satan    # just these
 
 Hell's space is an amber, alcoholic murk (lore/The-Mourner.md). Demons are
 Lovecraftian, every native of Hell, in all shapes and sizes (lore/How the
@@ -28,7 +28,7 @@ hell_events.dart and finale_events.dart:
   gatecrash: Havi plating, Republic guns, a hull of living metal, his
   tractor beam already on you.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import math

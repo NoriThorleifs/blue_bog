@@ -3,14 +3,14 @@
 Proof-of-concept placeholders, not final art. Writes
 concept_art/mourner_<n>_ai_generated.png (see the naming rule in CLAUDE.md).
 
-    python3 tool/generate_mourner_concepts.py
+    uv run tool/generate_mourner_concepts.py
 
 The scene, from lore/The-Mourner.md: in Hell, whose space is an amber,
 alcoholic murk, a planet hangs at the lip of a black hole. Something vast
 and unknowable holds it there, forever pulling it back from the brink and
 never quite far enough.
 
-Needs numpy, scipy and Pillow.
+Needs numpy, scipy and Pillow: `uv run` installs them (pyproject.toml).
 """
 
 import math
