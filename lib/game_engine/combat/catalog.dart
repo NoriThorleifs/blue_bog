@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'equipment.dart';
 import 'specials.dart';
 
@@ -161,6 +163,22 @@ const equipmentFamilies = [
     perks: [
       [DamageBoost(15)],
       [DamageBoost(40)],
+    ],
+  ),
+  // Slow: it charges once in a long fight and never in a quick one. What it
+  // tunes stays tuned, so its value builds over a run of slow fights.
+  EquipmentFamily(
+    id: 'tuner',
+    names: ['Field Tuner', 'Overclock Rig', 'Havi Tuning Engine'],
+    cooldown: 20,
+    action: Tune(8),
+    // Tuning by twos and threes: a Super tuner would otherwise finish a
+    // card in one charge.
+    scale: [1, 2, 3],
+    price: 30,
+    perks: [
+      [Quicker(25)],
+      [Quicker(50)],
     ],
   ),
   EquipmentFamily(
@@ -704,23 +722,43 @@ final equipmentCatalog = <String, Equipment>{
 
 final _variants = <String, Equipment>{};
 
-/// A card by id. Ids with tags after [tagSeparator] are tagged copies, and
-/// ids with a number after [growthSeparator] have grown in fights.
+/// A card by id. Ids with tags after [tagSeparator] are tagged copies, ids
+/// with a number after [growthSeparator] have grown in fights, and ids
+/// with one after [tuneSeparator] have been tuned.
 Equipment equipmentById(String id) {
-  if (id.contains(tagSeparator) || id.contains(growthSeparator)) {
+  if (id.contains(tagSeparator) ||
+      id.contains(growthSeparator) ||
+      id.contains(tuneSeparator)) {
     return _variants[id] ??= () {
       final card = equipmentById(baseId(id));
       final tags = addedTags(id);
       final tagged = tags.isEmpty ? card : card.withTags(tags, id);
       final grown = grownBy(id);
-      return grown == 0 ? tagged : tagged.withGrowth(grown, id);
+      final tuned = tunedBy(id);
+      final grew = grown == 0 ? tagged : tagged.withGrowth(grown, id);
+      return tuned == 0 ? grew : grew.withTune(tuned, id);
     }();
   }
   return equipmentCatalog[id] ?? (throw ArgumentError('Unknown equipment $id'));
 }
 
-/// The id without its growth.
-String _ungrown(String id) => id.split(growthSeparator).first;
+/// The id without its tuning.
+String _untuned(String id) => id.split(tuneSeparator).first;
+
+/// The id without its growth or tuning.
+String _ungrown(String id) => _untuned(id).split(growthSeparator).first;
+
+/// How much faster a card charges for good, in percent. See [Tune].
+int tunedBy(String id) {
+  final parts = id.split(tuneSeparator);
+  return parts.length < 2 ? 0 : int.parse(parts[1]);
+}
+
+/// The id of [id] tuned [total] percent faster in all, at most [maxTune].
+String tunedId(String id, int total) {
+  final t = min(maxTune, total);
+  return t <= 0 ? _untuned(id) : '${_untuned(id)}$tuneSeparator$t';
+}
 
 /// The id without any tags the card has picked up, or growth.
 String baseId(String id) => _ungrown(id).split(tagSeparator).first;
@@ -733,14 +771,17 @@ Set<CardTag> addedTags(String id) => {
 
 /// Damage a card has gained for good in fights. See [Veteran].
 int grownBy(String id) {
-  final parts = id.split(growthSeparator);
+  final parts = _untuned(id).split(growthSeparator);
   return parts.length < 2 ? 0 : int.parse(parts[1]);
 }
 
 /// The id of [id] after gaining [extra] damage for good.
 String grownId(String id, int extra) {
   final total = grownBy(id) + extra;
-  return total == 0 ? _ungrown(id) : '${_ungrown(id)}$growthSeparator$total';
+  final grown = total == 0
+      ? _ungrown(id)
+      : '${_ungrown(id)}$growthSeparator$total';
+  return tunedId(grown, tunedBy(id));
 }
 
 /// The id of [id] with [tags] added. Tags the card was made with aren't
@@ -753,7 +794,7 @@ String taggedId(String id, Set<CardTag> tags) {
     for (final tag in CardTag.values)
       if (added.contains(tag)) tag.name,
   ].join(tagSeparator);
-  return grownId(tagged, grownBy(id));
+  return tunedId(grownId(tagged, grownBy(id)), tunedBy(id));
 }
 
 /// The upgraded version of a card, if it has one.

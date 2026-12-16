@@ -86,9 +86,21 @@ class _CardPreviewState extends State<_CardPreview> {
   }
 }
 
-/// Every link at work, then a few that aren't: a frame off the top, a yoke
-/// over an odd pair, and a flamer beside a Hellish card.
+/// Tuners at work, the last dimmed beside a laser tuned all the way; every
+/// link at work; then a few that aren't: a frame off the top, a yoke over
+/// an odd pair, and a flamer beside a Hellish card.
 const _linkDemos = [
+  [
+    'laser_1~24',
+    'tuner_1',
+    'plating_1',
+    'tuner_2',
+    'shield_2',
+    'missiles_2',
+    'laser_2~50',
+    'tuner_3',
+    'repair_2',
+  ],
   [
     'special_mirror_process',
     'laser_3',

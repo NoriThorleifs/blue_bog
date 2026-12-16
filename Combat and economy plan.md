@@ -96,6 +96,7 @@ Each family gains its own bonuses when it merges, on top of bigger numbers. The 
 | Fire control | weapons in the triangle hit 15% harder | 40% harder |
 | Capacitor bank | every card starts 15% charged | 35% |
 | Quick-arm fuzes | missiles in the triangle hit 20% harder | 50% harder |
+| Field tuner (8%/16%/24% a charge, ×1/×2/×3) | charges 25% faster (15 s) | 50% faster (10 s) |
 | Habitat (×3/×9) | +10% of free housing signs on at stations | +25% |
 | Clinic (×3/×9) | +1 loyalty a dock | +3 |
 | Crawlspace crews (×3/×9) | humans patch to 85% | to 100% |

@@ -71,6 +71,21 @@ void main() {
     }
   });
 
+  test('the Bhrun start with the biggest hold and the toughest ship', () {
+    const engine = BrawlEngine();
+    final ships = {
+      for (final species in Species.values)
+        species: engine.start(species, seed: 1),
+    };
+    final bhrun = ships[Species.bhrun]!;
+    expect(bhrun.loadout.cargo, 'cargo_pod_3');
+    for (final MapEntry(key: species, value: s) in ships.entries) {
+      if (species == Species.bhrun) continue;
+      expect(bhrun.loadout.holdCapacity, greaterThan(s.loadout.holdCapacity));
+      expect(bhrun.stats.maxHull, greaterThan(s.stats.maxHull));
+    }
+  });
+
   group('the human colony', () {
     test('a brawl starts with the species\' colony aboard', () {
       for (final species in Species.values) {

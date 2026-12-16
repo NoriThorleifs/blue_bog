@@ -68,7 +68,7 @@ List<Cue> battleCues(FightRecord record) {
             : cue(e.time, Sfx.shieldCharge, e.side, 0.4);
       case CombatEventKind.droneBuilt:
         cue(e.time, Sfx.droneBuilt, e.side, 0.5);
-      case CombatEventKind.repaired:
+      case CombatEventKind.repaired || CombatEventKind.tuned:
         cue(e.time, Sfx.repair, e.side, 0.6);
       case CombatEventKind.outOfAmmo:
         cue(e.time, Sfx.outOfAmmo, e.side, 0.6);

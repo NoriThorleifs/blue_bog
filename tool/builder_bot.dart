@@ -195,22 +195,38 @@ BrawlState arrange(BrawlState s, BuildPlan plan) {
   ];
   final taken = <CardSpot>{};
   final target = List<CardSpot?>.filled(Loadout.slotCount, null);
-  CardSpot? best(bool Function(Equipment) ok) {
+  // The best tier, and of those the most tuned; but a tuner gets the least
+  // tuned, so it has something to work on.
+  CardSpot? best(bool Function(Equipment) ok, {bool forTuner = false}) {
     CardSpot? pick;
-    var tier = -1;
+    var score = -1;
     for (final spot in spots) {
       if (taken.contains(spot)) continue;
       final card = equipmentById(l.at(spot)!);
-      if (!ok(card) || card.tier.index <= tier) continue;
+      final tuned = forTuner ? maxTune - card.tuned : card.tuned;
+      final value = card.tier.index * 1000 + tuned;
+      if (!ok(card) || value <= score) continue;
       pick = spot;
-      tier = card.tier.index;
+      score = value;
     }
     if (pick != null) taken.add(pick);
     return pick;
   }
 
-  for (var i = 0; i < Loadout.slotCount; i++) {
-    target[i] = best((c) => c.family == plan.slots[i]);
+  // What a tuner works on is filled last.
+  final tuned = {
+    for (final (i, f) in plan.slots.indexed)
+      if (f == 'tuner') clockwise(i),
+  };
+  for (final i in [
+    for (var i = 0; i < Loadout.slotCount; i++)
+      if (!tuned.contains(i)) i,
+    ...tuned,
+  ]) {
+    target[i] = best(
+      (c) => c.family == plan.slots[i],
+      forTuner: tuned.contains(i),
+    );
   }
   for (var i = 0; i < Loadout.slotCount; i++) {
     target[i] ??= best((c) => c.action != null || c.hull > 0);
@@ -262,12 +278,14 @@ class BotRun {
 }
 
 /// Plays a brawl with [plan], fighting on past the win until the ship is
-/// lost or [maxFights] are won.
+/// lost or [maxFights] are won. [replan], if given, picks the plan afresh
+/// before every shop and choice.
 BotRun playBuilder(
   BrawlState s,
   BuildPlan plan, {
   int maxFights = 40,
   int? Function(BrawlState)? pick,
+  BuildPlan Function(BrawlState)? replan,
   void Function(String step, BrawlState before, BrawlState after)? watch,
 }) {
   int? fullAt;
@@ -278,7 +296,7 @@ BotRun playBuilder(
     if (s.docked) {
       banked[s.round] = s.credits;
       final before = s;
-      s = shopFor(s, plan);
+      s = shopFor(s, replan?.call(s) ?? plan);
       watch?.call('shop', before, s);
       fullAt ??= s.hasFullBuild ? s.fightsWon : null;
       s = _engine.launch(s);
@@ -306,7 +324,7 @@ BotRun playBuilder(
     }
     // Rearranging is free anywhere, so keep the build in order before
     // every choice too (salvage lands wherever there's room).
-    s = arrange(s, plan);
+    s = arrange(s, replan?.call(s) ?? plan);
     final event = s.currentEvent!;
     final options = [
       for (var i = 0; i < event.choices.length; i++)

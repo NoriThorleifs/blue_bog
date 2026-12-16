@@ -82,12 +82,14 @@ enum Species {
       description:
           'Enormous, slow, and built to carry far more than it '
           'needs to.',
+      // Built to take the hits, not to hand them out: a hold bigger than
+      // any other captain starts with, and armour to match.
       startingCards: [
         'laser_1',
         'missiles_1',
+        'plating_2',
         'plating_1',
-        'plating_1',
-        'cargo_pod_1',
+        'cargo_pod_3',
       ],
       startingHold: ['missile_crate_1'],
     ),

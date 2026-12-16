@@ -37,6 +37,7 @@ Color cardColour(Equipment card) => switch (card.kind) {
     Flame() => const Color(0xFFFF7A2E),
     ChargeShields() => const Color(0xFF7FA8FF),
     BuildDrone() => const Color(0xFF5CFF8A),
+    Tune() => const Color(0xFFD9A441),
     null when card.link != null => const Color(0xFFE8C66A),
     null when card.boost?.only == ChargeShields => const Color(0xFF7FA8FF),
     null when card.boost != null => const Color(0xFFFFE066),

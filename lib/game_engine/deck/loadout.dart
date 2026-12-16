@@ -167,17 +167,20 @@ class Loadout {
   /// there was no room for it.
   ///
   /// Tagged and plain copies merge together, and the merged card keeps
-  /// every tag any of the three had picked up, and all the damage they had
-  /// gained in fights.
+  /// every tag any of the three had picked up, all the damage they had
+  /// gained in fights, and the best tuning of the three.
   List<String>? add(String id, {SlotSpot? preferred}) {
     final card = equipmentById(id);
     final upgraded = upgradeOf(card);
     if (upgraded != null && copiesOf(id) >= 2) {
-      final (freed, tags, grown) = _removeCopies(id, 2);
+      final (freed, tags, grown, tuned) = _removeCopies(id, 2);
       final next = equipmentById(
-        grownId(
-          taggedId(upgraded.id, {...tags, ...addedTags(id)}),
-          grown + grownBy(id),
+        tunedId(
+          grownId(
+            taggedId(upgraded.id, {...tags, ...addedTags(id)}),
+            grown + grownBy(id),
+          ),
+          max(tuned, tunedBy(id)),
         ),
       );
       final rest = add(next.id, preferred: freed ?? preferred) ?? const [];
@@ -238,15 +241,17 @@ class Loadout {
 
   /// Removes [count] copies of [id], whatever their tags, hold first.
   /// Returns the first slot one was taken from, the tags they had picked
-  /// up, and the damage they had gained in fights.
-  (SlotSpot?, Set<CardTag>, int) _removeCopies(String id, int count) {
+  /// up, the damage they had gained in fights, and the best tuning.
+  (SlotSpot?, Set<CardTag>, int, int) _removeCopies(String id, int count) {
     bool same(String? c) => c != null && baseId(c) == baseId(id);
     SlotSpot? freed;
     final tags = <CardTag>{};
     var grown = 0;
+    var tuned = 0;
     void taken(String id) {
       tags.addAll(addedTags(id));
       grown += grownBy(id);
+      tuned = max(tuned, tunedBy(id));
     }
 
     for (var n = 0; n < count; n++) {
@@ -270,17 +275,32 @@ class Loadout {
       slots[inSlot] = null;
       freed ??= SlotSpot(inSlot);
     }
-    return (freed, tags, grown);
+    return (freed, tags, grown, tuned);
   }
 
   /// After a fight, makes every slotted card that grows with its shots
   /// (see [Veteran]) keep what it gained: [shots] is how often each slot
-  /// fired, from [CombatResult.shots]. Returns what grew, for the log.
+  /// fired, from [CombatResult.shots]. Cards a tuner sped up keep that too:
+  /// [tuned] is how much, from [CombatResult.tuned]. Returns what grew,
+  /// for the log.
   ///
   /// Call it before salvage is merged in, while the slots still hold the
   /// cards that fought.
-  List<String> keepGrowth(List<int> shots) {
+  List<String> keepGrowth(List<int> shots, {List<int> tuned = const []}) {
     final lines = <String>[];
+    for (var i = 0; i < slotCount && i < tuned.length; i++) {
+      final id = slots[i];
+      if (id == null || tuned[i] <= 0) continue;
+      slots[i] = tunedId(id, tunedBy(id) + tuned[i]);
+      final card = equipmentById(slots[i]!);
+      lines.add(
+        card.tuned >= maxTune
+            ? '${card.name} is tuned all the way: it charges ${card.tuned}% '
+                  'faster, for good.'
+            : '${card.name} is tuned to charge ${card.tuned}% faster, for '
+                  'good.',
+      );
+    }
     // A whetstone hones the weapon clockwise from it, if that fired.
     final gear = [
       for (final id in slots) id == null ? null : equipmentById(id),

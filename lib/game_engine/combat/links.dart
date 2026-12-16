@@ -83,8 +83,19 @@ List<int> triangleMates(int slot) => [
 
 /// The slots the link card in [slot] reaches as [gear] is arranged: empty
 /// if it has no link, nothing to reach, or its triangle isn't arranged the
-/// way it needs.
+/// way it needs. A tuner (see [Tune]) reaches the card clockwise from it,
+/// if that card charges and isn't tuned all the way yet.
 List<int> linkTargets(List<Equipment?> gear, int slot) {
+  if (gear[slot]?.action is Tune) {
+    final t = clockwise(slot);
+    final target = gear[t];
+    return target == null ||
+            target.action == null ||
+            target.cooldown == null ||
+            target.tuned >= maxTune
+        ? const []
+        : [t];
+  }
   final link = gear[slot]?.link;
   if (link == null) return const [];
   final mates = triangleMates(slot);

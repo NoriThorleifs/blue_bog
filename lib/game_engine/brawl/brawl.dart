@@ -782,7 +782,7 @@ class BrawlEngine {
     }
     final result = fight(player, foe, tractorBeam: plan.tractorBeam);
     s.hull = result.hull;
-    s.log.addAll(s.loadout.keepGrowth(result.shots));
+    s.log.addAll(s.loadout.keepGrowth(result.shots, tuned: result.tuned));
     final salvage = <String>[];
     var scrap = 0;
     switch (result.outcome) {

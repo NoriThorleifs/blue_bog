@@ -46,6 +46,7 @@ class BattleEffects extends CustomPainter {
   final List<int> maxShield;
 
   static const _shieldColour = Color(0xFF7FA8FF);
+  static const _tunedColour = Color(0xFFD9A441);
   static const _wardColour = Color(0xFFFFD27F);
 
   @override
@@ -304,6 +305,16 @@ class BattleEffects extends CustomPainter {
           '+${e.value}',
           Palette.codeGreen,
           age,
+        );
+      case CombatEventKind.tuned:
+        paintRings(canvas, from, _tunedColour, age, 0.5, source.width * 0.08);
+        paintNumber(
+          canvas,
+          from,
+          '+${e.value}%',
+          _tunedColour,
+          age,
+          small: true,
         );
       case CombatEventKind.droneBuilt:
         paintRings(

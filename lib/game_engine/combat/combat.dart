@@ -97,6 +97,10 @@ enum CombatEventKind {
   /// Value is the damage the shields turned away.
   railDeflected,
 
+  /// A tuner made the card in this slot charge faster, for good. Value is
+  /// how much, in percent. See [Tune].
+  tuned,
+
   /// Value is the hull damage. Against anything of Hell, it lights the
   /// alcohol: see [Flame].
   flameHit,
@@ -149,6 +153,7 @@ class CombatResult {
     required this.events,
     this.snapshots = const [],
     this.shots = const [],
+    this.tuned = const [],
   });
 
   /// From the first combatant's point of view.
@@ -164,6 +169,10 @@ class CombatResult {
   /// How many times the first combatant's card in each slot fired, for
   /// cards that grow with every shot (see [Veteran]).
   final List<int> shots;
+
+  /// How much faster, in percent, a tuner made the first combatant's card
+  /// in each slot charge this fight, to keep for good. See [Tune].
+  final List<int> tuned;
 
   /// The latest state at or before [time].
   CombatSnapshot at(double time) {
@@ -258,6 +267,7 @@ CombatResult fight(Combatant a, Combatant b, {bool tractorBeam = false}) {
     events: events,
     snapshots: [...snapshots, snap(tick / 10)],
     shots: [...sides[0].shots],
+    tuned: [...sides[0].tuning],
   );
 }
 
@@ -314,7 +324,7 @@ class _Side {
     for (var i = 0; i < 9; i++) {
       final link = gear[i]?.link;
       for (final t in linkTargets(gear, i)) {
-        switch (link!) {
+        switch (link) {
           case Echo():
             echoes.add(t);
           case final CountingFrame frame:
@@ -324,6 +334,8 @@ class _Side {
             yokeDamage[t] += damage;
           case Hone():
           // Works between fights: see Loadout.keepGrowth.
+          case null:
+            tunes[i] = t;
         }
       }
     }
@@ -395,6 +407,13 @@ class _Side {
   /// Slots whose every few shots hit harder. See [CountingFrame].
   final framed = <int, CountingFrame>{};
 
+  /// The slot each tuner works on. See [Tune].
+  final tunes = <int, int>{};
+
+  /// How much faster, in percent, a tuner has made each slot charge this
+  /// fight, on top of what it was tuned before.
+  final tuning = List.filled(9, 0);
+
   /// What a [Yoke] adds to each slot: charge cut and damage, in percent.
   final yokeCut = List.filled(9, 0);
   final yokeDamage = List.filled(9, 0);
@@ -452,9 +471,11 @@ class _Side {
         rate += boost.percent;
       }
     }
+    // Tuning is the card's own: it shortens the charge before any boost.
+    final tuned = min(maxTune, e.tuned + tuning[slot]);
     final seconds = max(
       minCooldown,
-      base * max(0, 100 - cut) / 100 * 100 / (100 + rate),
+      base * (100 - tuned) / 100 * max(0, 100 - cut) / 100 * 100 / (100 + rate),
     );
     return (seconds * 10).round();
   }
@@ -625,7 +646,11 @@ class _Side {
 
   /// Everything aimed at the enemy, bar a boarder: nothing stops those.
   static bool _blockedByWard(Action action) => switch (action) {
-    ChargeShields() || BuildDrone() || JamTeleports() || Repair() => false,
+    ChargeShields() ||
+    BuildDrone() ||
+    JamTeleports() ||
+    Repair() ||
+    Tune() => false,
     Board() => false,
     _ => true,
   };
@@ -737,6 +762,27 @@ class _Side {
         note(
           taken == 0 ? CombatEventKind.laserAbsorbed : CombatEventKind.laserHit,
           taken,
+        );
+      case Tune(:final percent):
+        final t = tunes[slot];
+        if (t == null) return;
+        final was = min(maxTune, gear[t]!.tuned + tuning[t]);
+        if (was >= maxTune) return;
+        tuning[t] = min(maxTune - gear[t]!.tuned, tuning[t] + percent);
+        final old = cooldowns[t]!;
+        cooldowns[t] = _cooldownTicks(t);
+        // The charge under way speeds up too.
+        if (timers[t] case final left?) {
+          timers[t] = max(1, (left * cooldowns[t]! / old).round());
+        }
+        log.add(
+          CombatEvent(
+            time,
+            side,
+            t,
+            CombatEventKind.tuned,
+            min(maxTune, gear[t]!.tuned + tuning[t]) - was,
+          ),
         );
       case JamTeleports():
         if (jams >= maxJams) return;

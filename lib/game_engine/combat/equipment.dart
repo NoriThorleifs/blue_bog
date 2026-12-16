@@ -22,6 +22,15 @@ const tagSeparator = '#';
 /// [Veteran].
 const growthSeparator = '+';
 
+/// Separates how much faster a card charges for good, in percent, from
+/// the rest of its id: `laser_1+42~20` charges 20% faster than a fresh
+/// Laser. It always comes last. See [Tune].
+const tuneSeparator = '~';
+
+/// The most a card can be tuned, in percent off its charge time: twice as
+/// fast as it came from the shop.
+const maxTune = 50;
+
 /// What a piece of equipment does each time its timer runs out.
 sealed class Action {
   const Action();
@@ -121,6 +130,15 @@ class LanceShot extends Action {
 class JamTeleports extends Action {
   const JamTeleports(this.count);
   final int count;
+}
+
+/// Retunes the card clockwise from it in its triangle (see [linkTargets]):
+/// that card charges [percent] faster, at once and for good, up to
+/// [maxTune] in all. Slow to charge, so it does nothing in a quick fight
+/// and a lot over a long run of slow ones.
+class Tune extends Action {
+  const Tune(this.percent);
+  final int percent;
 }
 
 /// A rail slug: massive damage, but any charge at all in the enemy's
@@ -608,6 +626,7 @@ class Equipment {
     this.shopOdds = 1,
     this.perks = const [],
     this.grown = 0,
+    this.tuned = 0,
     this.link,
     this.forbids,
   });
@@ -692,6 +711,16 @@ class Equipment {
   /// [Veteran].
   final int grown;
 
+  /// How much faster it charges for good, in percent off [cooldown], from
+  /// a [Tune]. The combat simulator applies it, so [cooldown] stays the
+  /// card as it came from the shop.
+  final int tuned;
+
+  /// Seconds between activations, tuning included. Null for passive
+  /// equipment.
+  double? get chargeTime =>
+      cooldown == null ? null : (cooldown! * (100 - tuned) / 10).round() / 10;
+
   /// What it does to the cards beside it in its triangle, for the late
   /// specials. See [Link].
   final Link? link;
@@ -720,11 +749,16 @@ class Equipment {
     grown: grown + extra,
   );
 
+  /// This card tuned [total] percent faster, under the id [tunedId].
+  Equipment withTune(int total, String tunedId) =>
+      _copy(id: tunedId, tuned: total);
+
   Equipment _copy({
     required String id,
     Set<CardTag>? tags,
     Action? action,
     int? grown,
+    int? tuned,
   }) => Equipment(
     id: id,
     name: name,
@@ -757,6 +791,7 @@ class Equipment {
     shopOdds: shopOdds,
     perks: perks,
     grown: grown ?? this.grown,
+    tuned: tuned ?? this.tuned,
     link: link,
     forbids: forbids,
   );
@@ -789,7 +824,7 @@ class Equipment {
 
   /// What this card does, one line per effect, for the UI.
   List<String> describe() {
-    final every = cooldown == null ? '' : ' every ${_secs(cooldown!)}';
+    final every = chargeTime == null ? '' : ' every ${_secs(chargeTime!)}';
     return [
       switch (action) {
         FireLaser(:final damage) => 'Laser: $damage damage$every',
@@ -830,6 +865,9 @@ class Equipment {
         Flame(:final damage, :final vsHell) =>
           'Flamer: $damage damage$every, blocked by shields. Against '
               'anything of Hell, $vsHell, through shields and drones',
+        Tune(:final percent) =>
+          'Tunes$every: the card clockwise from this one in its triangle '
+              'charges $percent% faster, for good (at most $maxTune%)',
         null => '',
       },
       if (link case final link?) link.describe(),
@@ -842,6 +880,7 @@ class Equipment {
       if (action is BuildDrone)
         'Each drone out repairs $droneRepair hull a second',
       if (grown != 0) '+$grown damage earned in fights, for good',
+      if (tuned != 0) 'Tuned: charges $tuned% faster, for good',
       // Ammo a perk brings, and a perk's head start, are its own lines.
       for (final e in ammo.entries)
         if (!perks.any((p) => p is Stocked && p.ammo == e.key))
@@ -1070,6 +1109,7 @@ Action scaleAction(Action action, int x) => switch (action) {
   LanceShot(:final damage, :final ramp) => LanceShot(damage * x, ramp * x),
   JamTeleports(:final count) => JamTeleports(count * x),
   Flame(:final damage, :final vsHell) => Flame(damage * x, vsHell * x),
+  Tune(:final percent) => Tune(percent * x),
   final other => other,
 };
 

@@ -66,6 +66,9 @@ class CombatLog extends StatelessWidget {
           CombatEventKind.railHit => '$who: $card slams home for ${e.value}',
           CombatEventKind.railDeflected =>
             '$who: $card glances off the shields',
+          CombatEventKind.tuned =>
+            '$who: $card is tuned to charge ${e.value}% faster'
+                '${e.side == 0 ? ', for good' : ''}',
           CombatEventKind.warded => '$who: $card is stopped by the ward',
           CombatEventKind.wardUp => '$who: $card goes up',
           CombatEventKind.boarded =>

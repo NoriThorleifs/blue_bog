@@ -49,6 +49,7 @@ RAIL = (220, 228, 240)
 FISSION = (255, 233, 168)
 BROADCAST = (255, 210, 122)
 LINK = (232, 198, 106)
+TUNE = (217, 164, 65)
 FLAME = (255, 122, 46)
 FIRE = (255, 170, 90)
 GLINT = (255, 230, 120)
@@ -317,6 +318,25 @@ def quick_fuzes():
     poly(i, star(0.66, 0.32, 0.22, 0.08, 8), f=0.9, width=0.012)
     ellipse(i, (0.61, 0.27, 0.71, 0.37), WHITE, 1, 0.005)
     i.save('quick_fuzes')
+
+
+def tuner():
+    """A dial with its needle swung toward fast, and a screwdriver at the
+    trim screw."""
+    i = Icon(TUNE)
+    arc(i, (0.14, 0.18, 0.86, 0.90), 180, 360, width=0.035)
+    for k in range(7):
+        a = math.radians(180 + k * 30)
+        cx, cy, r = 0.5, 0.54, 0.36
+        stroke(i, [(cx + math.cos(a) * r * 0.82, cy + math.sin(a) * r * 0.82),
+                   (cx + math.cos(a) * r, cy + math.sin(a) * r)],
+               WHITE if k >= 5 else TUNE, 0.02)
+    stroke(i, [(0.5, 0.54), (0.76, 0.30)], WHITE, 0.03)
+    ellipse(i, (0.44, 0.48, 0.56, 0.60), f=0.8, width=0.015)
+    rect(i, (0.26, 0.70, 0.74, 0.80), SYSTEM, 0.35, 0.015, r=0.02)
+    ellipse(i, (0.45, 0.71, 0.55, 0.79), WHITE, 0.6, 0.01)
+    stroke(i, [(0.50, 0.75), (0.80, 0.94)], SYSTEM, 0.03)
+    i.save('tuner')
 
 
 # Ship systems ------------------------------------------------------------------
@@ -903,7 +923,7 @@ def relic_chewers_tooth():
 
 ALL = [laser, missiles, teleporter, shield, fabricator, plating,
        ion, flak, repair, lance, rail, jammer,
-       shield_capacitor, fire_control, capacitors, quick_fuzes,
+       shield_capacitor, fire_control, capacitors, quick_fuzes, tuner,
        cargo_pod, habitat, hospital, crawlspace, shop, casino, brothel, barrier, tanks, missile_crate, teleport_charges,
        feedstock, brimstone, teeth, brandy_mist, metal_flesh, goods_grain,
        goods_ice, goods_ore, goods_chitin, goods_medicine, goods_nanopaste,

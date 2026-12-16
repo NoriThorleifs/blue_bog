@@ -70,6 +70,16 @@ List<Widget> guideBasics() => [
         ('shield_capacitor_1', 'Speeds up shields in its triangle'),
         ('capacitors_1', 'Speeds up the whole ship'),
       ]),
+      const GuideText(
+        'The Field Tuner is slow. It charges once in a long fight and never '
+        'in a quick one, but every time it does, the card clockwise from it '
+        'in its triangle charges faster for good, up to twice as fast. The '
+        'card keeps its tuning when you move it or merge it, so a tuner can '
+        'move on to the next card. Slow, tough ships get the most out of it.',
+      ),
+      const GuideCardRow([
+        ('tuner_1', 'Tunes the card clockwise from it, for good'),
+      ]),
     ],
   ),
   const GuideSection(

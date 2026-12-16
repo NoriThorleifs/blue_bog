@@ -94,12 +94,16 @@ bool _inert(String id) {
       !const {CardKind.equipment, CardKind.supplies}.contains(card.kind);
 }
 
-/// Whether the card in [slot] does nothing where it sits: a link with no
-/// card to work on, or a card that refuses to fire beside a tag it forbids.
+/// Whether the card in [slot] does nothing where it sits: a link or a
+/// tuner with no card to work on, or a card that refuses to fire beside a
+/// tag it forbids.
 bool _idle(List<Equipment?> gear, int slot) {
   final card = gear[slot];
   if (card == null) return false;
-  if (card.link != null && linkTargets(gear, slot).isEmpty) return true;
+  if ((card.link != null || card.action is Tune) &&
+      linkTargets(gear, slot).isEmpty) {
+    return true;
+  }
   final forbids = card.forbids;
   return forbids != null && gear.any((c) => c != null && c.has(forbids));
 }
