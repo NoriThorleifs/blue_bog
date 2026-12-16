@@ -40,7 +40,7 @@ The scenes, from the events in lib/game_engine/brawl/events/:
 - secession (secession): the colony voting to leave at the end, drifting
   away from the ship to Lady Idun's flagship.
 
-Humans are just humans (lore/How the species look.md): suits, helmets and
+Humans are just humans (lore/AI notes/How the species look.md): suits, helmets and
 kit, nothing alien. Needs numpy, scipy and Pillow: `uv run` installs them
 (pyproject.toml).
 """

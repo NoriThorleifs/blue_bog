@@ -37,7 +37,7 @@ abstract final class Flag {
   static const traeByCouncil = 'trae_by_council';
 
   /// Mister Jay and the humans send "the coffin" on a wrong warp (see
-  /// `lore/Mister Jay.md`), and the Hellborn quietly see it through.
+  /// `lore/AI notes/Mister Jay.md`), and the Hellborn quietly see it through.
   static const traeByCoffin = 'trae_by_coffin';
 
   /// The Unfortunates wake the gate themselves, and deny it.

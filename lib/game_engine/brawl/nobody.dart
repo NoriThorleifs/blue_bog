@@ -7,7 +7,7 @@ import '../combat/equipment.dart';
 import '../deck/loadout.dart';
 import 'brawl_state.dart';
 
-/// Nobody does his homework before he hunts (see `lore/Nobody.md`).
+/// Nobody does his homework before he hunts (see `lore/AI notes/Nobody.md`).
 ///
 /// His only weapon is the boarding teleporter: forty seconds after the
 /// fight starts he boards, and the captain is dead. He never shoots back,
