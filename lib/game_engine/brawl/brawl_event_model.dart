@@ -11,12 +11,14 @@ class GainCredits extends BrawlEffect {
   final int amount;
 }
 
-/// Hull repaired, or damage if negative. A [lethal] hit can destroy the
-/// ship; otherwise it leaves at least 1 hull.
+/// Hull repaired, or damage if negative: [amount], plus [ofMax] of the
+/// ship's maximum hull. A [lethal] hit can destroy the ship; otherwise it
+/// leaves at least 1 hull.
 class HullChange extends BrawlEffect {
-  const HullChange(this.amount, {this.lethal = true});
+  const HullChange(this.amount, {this.lethal = true, this.ofMax = 0});
   final int amount;
   final bool lethal;
+  final double ofMax;
 }
 
 /// Cards for the ship. Without room they're left behind, unless [force]d
@@ -77,6 +79,7 @@ class Fight extends BrawlEffect {
     this.scrap = 1,
     this.winCredits = 0,
     this.winCards = const [],
+    this.winEffects = const [],
     this.startHull = 1,
   });
   final int? demon;
@@ -95,6 +98,10 @@ class Fight extends BrawlEffect {
   /// Taken for a win, forced aboard in place of the cheapest card if
   /// there's no room.
   final List<String> winCards;
+
+  /// What else a win does, applied after the scrap and salvage: the
+  /// repercussions of a fight that should never have been won.
+  final List<BrawlEffect> winEffects;
 
   /// The share of its hull the enemy starts the fight with.
   final double startHull;
@@ -146,6 +153,19 @@ class CellChange extends BrawlEffect {
 /// cards with them. See [colonySeceded].
 class Secede extends BrawlEffect {
   const Secede();
+}
+
+/// The captain cuts the colony loose: every human goes, and takes the
+/// colony grid's cards with them. Unlike [Secede] it was the captain's
+/// doing, so Nobody hears of it.
+class CastOff extends BrawlEffect {
+  const CastOff();
+}
+
+/// A [share] of the colony dies.
+class ColonyLoss extends BrawlEffect {
+  const ColonyLoss(this.share);
+  final double share;
 }
 
 /// The universal draft for the war on Neo Terra starts: from now on every
@@ -220,11 +240,23 @@ class BrawlEvent {
     this.always = false,
     this.weight,
     this.condition,
+    this.details,
+    this.onMeet,
   });
 
   final String id;
   final String title;
   final String text;
+
+  /// More text, written for the ship in front of it, after [text].
+  final String Function(BrawlState)? details;
+
+  /// Runs once when the event comes up, before the captain sees it.
+  final void Function(BrawlState)? onMeet;
+
+  /// The event's text as the captain of [s] reads it.
+  String textFor(BrawlState s) =>
+      details == null ? text : '$text\n\n${details!(s)}';
   final List<Choice> choices;
 
   /// Met in Hell rather than on the way out of a station.

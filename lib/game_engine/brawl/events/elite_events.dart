@@ -152,8 +152,9 @@ final eliteEvents = <BrawlEvent>[
         'are, and where you are headed.\n\n'
         'Something about it makes you ask, half joking, whether the humans '
         'keep anyone specially trained to kill your kind.\n\n'
-        '"Nobody," says the voice.\n\n'
-        '$_nobodyKit',
+        '"Nobody," says the voice.',
+    details: _sensors,
+    onMeet: _prepare,
     choices: _nobodyChoices,
   ),
   // A captain who puts every last human off their ship hears from him at
@@ -172,9 +173,10 @@ final eliteEvents = <BrawlEvent>[
         'markings matches your course out of the pipe and hails you. A '
         'pleasant voice asks how many humans you have aboard now.\n\n'
         'You ask who wants to know.\n\n'
-        '"Nobody," says the voice.\n\n'
-        '$_nobodyKit',
-    choices: _nobodyChoices,
+        '"Nobody," says the voice.',
+    details: _sensors,
+    onMeet: _prepare,
+    choices: _huntChoices,
   ),
 ];
 
@@ -194,11 +196,59 @@ bool _caresForHumans(BrawlState s) => s.loadout.colony.any(
       equipmentById(id).tier != Tier.basic,
 );
 
+/// Nobody prepares his ship for the captain's as it leaves the dock.
+void _prepare(BrawlState s) => s.nobodyKit = prepareNobody(s);
+
 /// What the sensors find on Nobody's ship.
-const _nobodyKit =
-    'Your sensors find a drone swarm and a shield generator bigger than '
-    'anything a ship that size should carry, and one more thing, charging '
-    'slowly. A boarding teleporter, sized for one man.';
+String _sensors(BrawlState s) =>
+    nobodyReport(s, s.nobodyKit ?? prepareNobody(s));
+
+const _killHim = Choice('Kill him before it charges', [
+  Outcome(
+    'You have forty seconds. When the teleporter charges, Nobody comes '
+    'aboard, and that is the end of you.',
+    effects: [
+      Fight(special: SpecialEnemy.nobody, scrap: 2, winCredits: 300),
+      SetFlag(_nobody),
+    ],
+  ),
+]);
+
+/// When he's hunting a captain who put their humans off the ship, running
+/// is a gamble: he has read the flight plan too.
+const _huntChoices = [
+  Choice(
+    'Run for it',
+    [
+      Outcome(
+        'You burn for the nearest lane with everything you have. His drones '
+        'chew on your hull the whole way, but the teleporter never finishes '
+        'charging, and the little ship falls behind. He will not come again. '
+        'He doesn\'t need to: every human in the Republic knows what you did.',
+        weight: 1,
+        effects: [
+          HullChange(0, lethal: false, ofMax: -nobodyRunCost),
+          NoFight(),
+          SetFlag(_nobody),
+        ],
+      ),
+      Outcome(
+        'You burn for the nearest lane. The little ship is already there, '
+        'waiting for you at the far end. He read your flight plan too. You '
+        'have forty seconds.',
+        weight: 1,
+        effects: [
+          Fight(special: SpecialEnemy.nobody, scrap: 2, winCredits: 300),
+          SetFlag(_nobody),
+        ],
+      ),
+    ],
+    consequence:
+        'He has studied your engines too. He may be waiting at the end of '
+        'the lane.',
+  ),
+  _killHim,
+];
 
 /// Run, or kill him before he boards. Either way, he comes once a brawl.
 const _nobodyChoices = [
@@ -211,16 +261,7 @@ const _nobodyChoices = [
       effects: [HullChange(-100, lethal: false), NoFight(), SetFlag(_nobody)],
     ),
   ]),
-  Choice('Kill him before it charges', [
-    Outcome(
-      'You have forty seconds. When the teleporter charges, Nobody '
-      'comes aboard, and that is the end of you.',
-      effects: [
-        Fight(special: SpecialEnemy.nobody, scrap: 2, winCredits: 300),
-        SetFlag(_nobody),
-      ],
-    ),
-  ]),
+  _killHim,
 ];
 
 /// Elite events come up once per brawl, and only between fights [from]

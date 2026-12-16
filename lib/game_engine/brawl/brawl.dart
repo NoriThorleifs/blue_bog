@@ -17,9 +17,11 @@ import 'brawl_enemies.dart';
 import 'brawl_events.dart';
 import 'brawl_outcomes.dart';
 import 'brawl_state.dart';
+import 'nobody.dart';
 
 export 'brawl_enemies.dart';
 export 'brawl_state.dart';
+export 'nobody.dart';
 
 /// Brawl mode: a test of the game with nothing but combat and commerce.
 ///
@@ -146,6 +148,7 @@ class BrawlEngine {
   /// The ship [plan] sends against the captain.
   EnemyTemplate enemyFor(BrawlState s, Fight plan) => switch (plan) {
     Fight(:final demon?) => demonFor(s, demon),
+    Fight(special: SpecialEnemy.nobody) => s.nobodyKit ?? prepareNobody(s),
     Fight(:final special?) => special.at(s.round),
     _ => brawlEnemy(s.round + plan.roundsAhead, s.seed),
   };
@@ -541,6 +544,7 @@ class BrawlEngine {
     s
       ..event = event.id
       ..result = null;
+    event.onMeet?.call(s);
   }
 
   void _hellTurn(BrawlState s, GameRng rng) {
@@ -559,6 +563,8 @@ class BrawlEngine {
   }
 
   void _dock(BrawlState s, GameRng rng) {
+    // A colony that hasn't mutinied by the time the ship docks won't.
+    s.flags.remove(mutinyDue);
     if (s.leavingHell) {
       // Hell's clocks run anywhere from ten times fast to three times
       // backwards, so the galaxy may be older or younger than you left it.
@@ -808,6 +814,9 @@ class BrawlEngine {
         }
         for (final id in plan.winCards) {
           gainCard(s, id, s.log, force: true);
+        }
+        for (final effect in plan.winEffects) {
+          applyBrawlEffect(s, rng, effect, s.log);
         }
         if (plan.demon case final d?
             when d == heraldDemon || rng.chance(relicOdds)) {

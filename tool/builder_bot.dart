@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:blue_bog/game_engine/brawl/brawl.dart';
 import 'package:blue_bog/game_engine/brawl/brawl_event_model.dart';
+import 'package:blue_bog/game_engine/brawl/brawl_events.dart' show mutinyDue;
 import 'package:blue_bog/game_engine/combat/catalog.dart';
 import 'package:blue_bog/game_engine/combat/combat.dart';
 import 'package:blue_bog/game_engine/combat/equipment.dart';
@@ -266,7 +267,7 @@ BotRun playBuilder(
   BrawlState s,
   BuildPlan plan, {
   int maxFights = 40,
-  int Function(BrawlState)? pick,
+  int? Function(BrawlState)? pick,
   void Function(String step, BrawlState before, BrawlState after)? watch,
 }) {
   int? fullAt;
@@ -350,8 +351,13 @@ CombatResult simulate(BrawlState s, Fight plan) {
   return fight(player, foe, tractorBeam: plan.tractorBeam);
 }
 
-/// Credits' worth of a fight: its scrap if won, a disaster if lost.
-double _fightValue(BrawlState s, Fight plan) {
+/// Credits' worth of a fight: its scrap if won, a disaster if lost. A
+/// win's [Fight.winEffects] are worth what [value] says.
+double _fightValue(
+  BrawlState s,
+  Fight plan, [
+  double Function(BrawlEffect)? value,
+]) {
   final r = simulate(s, plan);
   final hullCost = (s.hull - r.hull) / hullPerCredit;
   return switch (r.outcome) {
@@ -360,7 +366,8 @@ double _fightValue(BrawlState s, Fight plan) {
     CombatOutcome.win =>
       _engine.enemyFor(s, plan).hull / 10 * plan.scrap +
           plan.winCredits +
-          30 * plan.winCards.length -
+          30 * plan.winCards.length +
+          plan.winEffects.fold(0.0, (t, e) => t + (value?.call(e) ?? 0)) -
           hullCost,
   };
 }
@@ -372,21 +379,28 @@ int bestChoice(BrawlState s, List<int> options) {
   final planned = s.plannedFight;
   final baseline = planned == null ? 0.0 : _fightValue(s, planned);
   double value(BrawlEffect e) => switch (e) {
+    // A mutiny is coming: fighting it risks the captain, so the bot would
+    // cut the colony loose.
+    SetFlag(flag: mutinyDue) => value(const CastOff()),
     GainCredits(:final amount) => amount.toDouble(),
-    HullChange(:final amount) =>
-      amount < 0 && -amount >= s.hull ? -100000 : amount / hullPerCredit,
+    HullChange(:final amount, :final ofMax, :final lethal) => () {
+      final change = amount + s.stats.maxHull * ofMax;
+      return lethal && change < 0 && -change >= s.hull
+          ? -100000.0
+          : change / hullPerCredit;
+    }(),
     GainCards(:final ids) => 30.0 * ids.length,
     GainRandom(:final count) => 30.0 * count,
     GainCopy() => 60,
     GainAmmo() => 40,
     HullUpgrade() => 100,
     LoseCargo() => -30,
-    Fight() => _fightValue(s, e) - baseline,
+    Fight() => _fightValue(s, e, value) - baseline,
     NoFight() => -baseline,
     EnterHell() => -100000,
     LeaveHell() => 1000,
     EndBrawl() => -1000000,
-    Secede() => -500,
+    Secede() || CastOff() => -500,
     ColonyChange(:final loyalty, :final humans) => 3.0 * loyalty + humans / 20,
     _ => 0,
   };

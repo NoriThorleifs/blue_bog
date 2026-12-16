@@ -47,7 +47,7 @@ class EventTab extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(event.text, style: text.bodyLarge),
+        Text(event.textFor(brawl), style: text.bodyLarge),
         const SizedBox(height: 20),
         if (result == null) ...[
           for (final (i, choice) in event.choices.indexed)

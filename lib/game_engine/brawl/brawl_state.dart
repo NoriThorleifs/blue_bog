@@ -107,6 +107,7 @@ class BrawlState {
     this.humans = const HumanResources(count: 0, loyalty: 50, drift: 0),
     this.retired = false,
     this.inTransit = false,
+    this.nobodyKit,
     Set<String>? flags,
     Map<String, int>? counters,
     List<String>? log,
@@ -180,6 +181,11 @@ class BrawlState {
   /// Between a fight and the next dock, with an event in front of the
   /// captain.
   bool inTransit;
+
+  /// Nobody's ship, prepared for this captain's when he turned up: see
+  /// `prepareNobody`. Kept as it was, so a captain who rearranges after
+  /// reading it fights the ship he prepared for a different one.
+  EnemyTemplate? nobodyKit;
 
   /// Story numbers, like the size of the Hellborn cell in the colony.
   Map<String, int> counters;
@@ -273,6 +279,7 @@ class BrawlState {
     humans: humans,
     retired: retired,
     inTransit: inTransit,
+    nobodyKit: nobodyKit,
     flags: {...flags},
     counters: {...counters},
     log: [...log],

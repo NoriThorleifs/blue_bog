@@ -405,10 +405,10 @@ enum SpecialEnemy {
   ),
 
   /// Nobody: the one human specially trained to kill the species of the
-  /// galactic republic. A fully upgraded drone port and shields, and one
-  /// weapon. Forty seconds after the fight starts he boards, and the
-  /// captain is dead. The ship is already fully upgraded, so later on only
-  /// its hull grows.
+  /// galactic republic, and his one weapon: forty seconds after the fight
+  /// starts he boards, and the captain is dead. In a brawl he prepares his
+  /// defences for the captain's ship (see `prepareNobody`); this fit is
+  /// only the sample the combat preview shows.
   nobody(
     EnemyTemplate(
       'Nobody',

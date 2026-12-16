@@ -10,6 +10,63 @@ import '../brawl_state.dart';
 /// the wrong warp a Hellborn representative can talk the captain into,
 /// which happens on the way out of a station.
 final colonyEvents = <BrawlEvent>[
+  // Fired on Neo Terra ------------------------------------------------------
+  // A captain who destroys a Neo Terran defence platform has fired on the
+  // only world the humans have. The colony comes for the bridge before the
+  // ship docks. First in the list, so it comes ahead of anything else.
+  BrawlEvent(
+    id: 'neo_terra_mutiny',
+    title: 'Mutiny',
+    aftermath: true,
+    always: true,
+    condition: (s) => s.flags.contains(mutinyDue) && _hasHumans(s),
+    text:
+        'The colony watched the platform die on every screen aboard. Neo '
+        'Terra is the only world the humans have, and you fired on it.\n\n'
+        'The representatives don\'t come to the bridge. The colony section '
+        'goes dark, the crawlspace hatches seal one after another, and then '
+        'every door between the colony and the bridge opens at once. They '
+        'are coming for you, and they are armed.',
+    choices: [
+      Choice(
+        'Fight for the bridge',
+        [
+          Outcome(
+            'They know this ship better than you do. They come out of the '
+            'ducts behind your crew, and it is over in minutes.',
+            effects: [EndBrawl(_mutinyEnding)],
+          ),
+          Outcome(
+            'You hold the bridge, barely. The ship is wrecked from the '
+            'colony section forward, and the colony is smaller now, and '
+            'quieter, and hates you as much as ever.',
+            effects: [
+              HullChange(-150, lethal: false),
+              ColonyLoss(0.3),
+              SetFlag(colonyStrike),
+            ],
+          ),
+        ],
+        consequence:
+            'Your crew against your colony. Lose, and that is the end of '
+            'you. Win, and the survivors stay aboard, on strike.',
+      ),
+      Choice(
+        'Cut the colony loose',
+        [
+          Outcome(
+            'You blow the docking clamps before they reach the bridge. The '
+            'colony drifts off toward Neo Terra with everyone in it, and '
+            'everything they built.',
+            effects: [CastOff()],
+          ),
+        ],
+        consequence:
+            'Every human goes, and every card in the colony grid goes with '
+            'them.',
+      ),
+    ],
+  ),
   // The war for Neo Terra ---------------------------------------------------
   BrawlEvent(
     id: 'neo_terra_war',
@@ -471,6 +528,16 @@ final colonyEvents = <BrawlEvent>[
     ],
   ),
 ];
+
+/// A colony that took the bridge for Neo Terra.
+const _mutinyEnding = BrawlEnding(
+  title: 'Mutiny',
+  text:
+      'The colony took the ship for Neo Terra and put its captain out of '
+      'an airlock. The representatives say there was a trial first. It did '
+      'not take long.',
+  art: 'neo_terra_mutiny',
+);
 
 /// The fight at which the war for Neo Terra starts, and the draft with it.
 const _warRound = 5;

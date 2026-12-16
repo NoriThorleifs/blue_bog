@@ -247,9 +247,11 @@ void main() {
     const id = 'nobody_boarding_teleporter';
     var wins = 0;
     for (var seed = 0; seed < 40; seed++) {
+      // A Nobody who didn't do his homework: this is about the pay.
       final s = engine.start(Species.tern, seed: seed)
         ..round = 9
         ..event = 'nobody'
+        ..nobodyKit = nobodyShip(['plating'], Tier.basic, 300)
         ..loadout = (Loadout()
           ..add('teleporter_3')
           ..add('teleport_charges_3'));
@@ -260,6 +262,172 @@ void main() {
       expect(after.flags, contains('nobody'));
     }
     expect(wins, greaterThan(0));
+  });
+
+  group('Nobody\'s homework', () {
+    /// A ship for [species] at fight 9 with [slots] in its triforce.
+    BrawlState ship(
+      List<String> slots, {
+      Species species = Species.bhrun,
+      List<String> hold = const [],
+    }) {
+      final s = engine.start(species, seed: 3).clone()
+        ..round = 9
+        ..loadout = Loadout(
+          slots: [...slots, ...List.filled(9 - slots.length, null)],
+          cargo: 'cargo_pod_2',
+          hold: [...hold],
+          colony: ['habitat_2', ...List.filled(8, null)],
+        );
+      return s..hull = s.stats.maxHull;
+    }
+
+    List<String> kit(BrawlState s) => [
+      for (final id in prepareNobody(s).loadout.slots.whereType<String>())
+        if (id != boardingTeleporter.id) equipmentById(id).family,
+    ];
+
+    test('he brings his training first, whatever the ship', () {
+      for (final species in Species.values) {
+        final s = ship(
+          ['laser_1', 'missiles_1'],
+          species: species,
+          hold: ['missile_crate_1'],
+        );
+        expect(kit(s), contains(nobodyTraining[species]), reason: '$species');
+      }
+    });
+
+    test('his homework answers what the ship fires', () {
+      expect(
+        kit(ship(['laser_2', 'laser_2', 'fire_control_2'])),
+        contains('shield'),
+      );
+      expect(
+        kit(
+          ship(
+            ['missiles_2', 'missiles_2', 'quick_fuzes_2'],
+            hold: ['missile_crate_2', 'missile_crate_2'],
+          ),
+        ),
+        contains('fabricator'),
+      );
+      expect(
+        kit(
+          ship(
+            ['teleporter_2', 'teleporter_2', 'fire_control_2'],
+            hold: ['teleport_charges_2', 'teleport_charges_2'],
+          ),
+        ),
+        contains('jammer'),
+      );
+    });
+
+    test('no jammer for teleporters it can\'t stop', () {
+      final s = ship(
+        ['teleporter_3', 'teleporter_3', 'fire_control_3'],
+        hold: ['teleport_charges_3', 'teleport_charges_3'],
+      );
+      expect(kit(s), isNot(contains('jammer')));
+    });
+
+    test('his cards come at the tier of the ship\'s best weapon', () {
+      Set<Tier> tiers(BrawlState s) => {
+        for (final id in prepareNobody(s).loadout.slots.whereType<String>())
+          if (id != boardingTeleporter.id) equipmentById(id).tier,
+      };
+      expect(tiers(ship(['laser_1', 'plating_3'])), {Tier.basic});
+      expect(tiers(ship(['laser_1', 'lance_2'])), {Tier.upgraded});
+      expect(tiers(ship(['laser_1', 'rail_3'])), {Tier.superior});
+    });
+
+    test('nothing he brings speeds up the boarding', () {
+      final s = ship(['shield_3', 'plating_3', 'repair_3']);
+      final nobody = prepareNobody(s);
+      final r = fight(
+        Combatant(name: 'you', loadout: s.loadout.forCombat),
+        Combatant(name: 'Nobody', loadout: nobody.loadout, baseHull: 300),
+        tractorBeam: true,
+      );
+      expect(r.outcome, CombatOutcome.loss);
+      expect(r.seconds, 40);
+    });
+
+    test('he prepares as the ship leaves the dock, and sticks to it', () {
+      final s = ship(
+        ['laser_2', 'laser_2', 'fire_control_2'],
+        hold: ['missiles_2', 'missiles_2', 'missile_crate_2'],
+      )..humans = const HumanResources(count: 0, loyalty: 50, drift: 0);
+      final met = engine.launch(s);
+      expect(met.event, 'nobody_abandoned');
+      final prepared = met.nobodyKit!;
+      // The captain reads his kit and swaps the missiles in.
+      var swapped = engine.arrange(met, const HoldSpot(0), const SlotSpot(0));
+      final next = swapped.loadout.hold.indexOf('missiles_2');
+      swapped = engine.arrange(swapped, HoldSpot(next), const SlotSpot(1));
+      expect(swapped.loadout.slots.take(2), ['missiles_2', 'missiles_2']);
+      final plan = const Fight(special: SpecialEnemy.nobody);
+      expect(identical(engine.enemyFor(swapped, plan), prepared), isTrue);
+    });
+
+    test('a weapon he didn\'t prepare for gets through where his target '
+        'doesn\'t', () {
+      final lasers = ship(['laser_2', 'laser_2', 'fire_control_2']);
+      final nobody = prepareNobody(lasers);
+      int through(List<String> slots, List<String> hold) {
+        final r = fight(
+          Combatant(
+            name: 'you',
+            loadout: CombatLoadout.of(slots, hold: hold),
+          ),
+          Combatant(name: 'Nobody', loadout: nobody.loadout, baseHull: 1 << 30),
+          tractorBeam: true,
+        );
+        return (1 << 30) +
+            Combatant(name: '', loadout: nobody.loadout, baseHull: 0).maxHull -
+            r.enemyHull;
+      }
+
+      final prepared = through(['laser_2', 'laser_2', 'fire_control_2'], []);
+      final surprise = through(
+        ['missiles_2', 'missiles_2', 'quick_fuzes_2'],
+        ['missile_crate_2', 'missile_crate_2'],
+      );
+      expect(surprise, greaterThan(prepared * 2));
+    });
+
+    test('his sensor report names his cards and what each is for', () {
+      final s = ship([
+        'laser_2',
+        'laser_2',
+        'fire_control_2',
+      ], species: Species.tern)..event = 'nobody';
+      final text = s.currentEvent!.textFor(s);
+      expect(text, contains('Shield Array'));
+      expect(text, contains('what he always brings against Tern ships'));
+      expect(text, contains('boarding teleporter'));
+    });
+
+    test('when he\'s hunting, running is a gamble', () {
+      var caught = 0, away = 0;
+      for (var seed = 0; seed < 40; seed++) {
+        final s = engine.start(Species.tern, seed: seed).clone()
+          ..humans = const HumanResources(count: 0, loyalty: 50, drift: 0);
+        final met = engine.launch(s);
+        expect(met.event, 'nobody_abandoned');
+        final ran = engine.choose(met, 0);
+        if (ran.plannedFight?.special == SpecialEnemy.nobody) {
+          caught++;
+        } else {
+          away++;
+          final lost = (met.stats.maxHull * nobodyRunCost).round();
+          expect(ran.hull, met.hull - lost);
+        }
+        expect(ran.flags, contains('nobody'));
+      }
+      expect(caught, greaterThan(5));
+      expect(away, greaterThan(5));
+    });
   });
 
   test('no event, shop or pool can hand out the boarding teleporter', () {
@@ -656,6 +824,95 @@ void main() {
       final docked = engine.proceed(engine.choose(out, _staysOut(out)));
       if (docked.lost || docked.inTransit) return;
       expect(docked.log, isNot(contains(contains('patched'))));
+    });
+
+    group('firing on Neo Terra', () {
+      /// A ship that beats the defence platform, with a colony that loves
+      /// its captain, crossing the exclusion zone's line.
+      BrawlState crossing({int seed = 2, int humans = 300}) {
+        final s = engine.start(Species.tern, seed: seed).clone()
+          ..round = 9
+          ..hullUpgrades = 6
+          ..event = 'neo_terra'
+          ..humans = HumanResources(count: humans, loyalty: 90, drift: 0)
+          ..loadout = Loadout(
+            slots: [
+              'laser_3',
+              'laser_3',
+              'fire_control_3',
+              'jammer_3',
+              'shield_capacitor_3',
+              'shield_3',
+              'plating_3',
+              'plating_3',
+              'shield_3',
+            ],
+            colony: ['habitat_2', ...List.filled(8, null)],
+          );
+        return s..hull = s.stats.maxHull;
+      }
+
+      BrawlState won({int seed = 2, int humans = 300}) {
+        final after = engine.proceed(
+          engine.choose(crossing(seed: seed, humans: humans), 1),
+        );
+        expect(after.lastCombat!.result.outcome, CombatOutcome.win);
+        return after;
+      }
+
+      test('the choice warns, and winning sets the colony to mutiny', () {
+        final cross = brawlEventsById['neo_terra']!.choices[1];
+        expect(cross.consequence, contains('turn on you'));
+        final s = won();
+        expect(s.humans.loyalty, 0);
+        expect(s.inTransit, isTrue);
+        expect(s.event, 'neo_terra_mutiny');
+      });
+
+      test('fighting for the bridge kills the captain, or wins at a cost', () {
+        var dead = 0, held = 0;
+        for (var seed = 0; seed < 30; seed++) {
+          final s = won(seed: seed);
+          final after = engine.choose(s, 0);
+          if (after.lost) {
+            dead++;
+            expect(after.ending!.art, 'neo_terra_mutiny');
+            continue;
+          }
+          held++;
+          expect(after.humans.count, lessThan(s.humans.count));
+          expect(after.humans.loyalty, 0);
+          expect(after.flags, contains(colonyStrike));
+          final docked = engine.proceed(after);
+          expect(docked.docked, isTrue);
+          expect(docked.flags, isNot(contains(mutinyDue)));
+        }
+        expect(dead, greaterThan(0));
+        expect(held, greaterThan(0));
+      });
+
+      test('cutting the colony loose loses it, and Nobody hears', () {
+        final s = engine.choose(won(), 1);
+        expect(s.humans.count, 0);
+        expect(s.loadout.colony.whereType<String>(), isEmpty);
+        expect(s.flags, isNot(contains(colonySeceded)));
+        final docked = engine.proceed(s);
+        expect(docked.flags, isNot(contains(mutinyDue)));
+        expect(engine.launch(docked).event, 'nobody_abandoned');
+      });
+
+      test('a ship with no humans aboard has nobody to mutiny', () {
+        final s = won(humans: 0);
+        expect(s.event, isNot('neo_terra_mutiny'));
+        expect(_landed(s).flags, isNot(contains(mutinyDue)));
+      });
+
+      test('keeping to the lane costs the colony nothing', () {
+        final s = _landed(engine.proceed(engine.choose(crossing(), 0)));
+        if (s.lost) return;
+        expect(s.humans.loyalty, greaterThan(0));
+        expect(s.event, isNot('neo_terra_mutiny'));
+      });
     });
   });
 

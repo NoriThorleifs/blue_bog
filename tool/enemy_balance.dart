@@ -37,7 +37,7 @@ void main(List<String> args) {
     SpecialEnemy.lastVote: [4, 5],
     SpecialEnemy.gorChampion: [8, 9, 10],
     SpecialEnemy.unmergedFoundry: [11, 14],
-    SpecialEnemy.nobody: [7, 8, 9, 11, 15, 19],
+    // Nobody prepares for each ship: see tool/nobody_balance.dart.
   };
   for (final MapEntry(key: s, value: at) in rounds.entries) {
     for (final round in at) {

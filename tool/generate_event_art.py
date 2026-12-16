@@ -42,6 +42,8 @@ EVENTS = [
     ('gift_boarders', 'colony_volunteers'),
     ('wrong_warp', 'gate_2'),
     # In transit: the colony's story.
+    # The colony's rifles, turned on the captain who fired on Neo Terra.
+    ('neo_terra_mutiny', 'colony_rifles'),
     ('neo_terra_war', 'colony_draft'),
     ('veterans_home', 'colony_veterans'),
     ('the_helmet', 'colony_helmet'),

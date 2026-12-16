@@ -103,7 +103,9 @@ final departureEvents = <BrawlEvent>[
         'line. No exceptions, no appeals.\n\n'
         'Straight across the zone is the short way to the next station, '
         'and a defence platform would be worth a fortune in scrap to '
-        'anyone who could take one apart.',
+        'anyone who could take one apart.\n\n'
+        'Your humans are watching the buoys too. Neo Terra is the only '
+        'world they have.',
     choices: [
       Choice('Keep to the lane', [
         Outcome(
@@ -112,19 +114,27 @@ final departureEvents = <BrawlEvent>[
           'end of it.',
         ),
       ]),
-      Choice('Cross the line', [
-        Outcome(
-          'The buoys go quiet the moment you cross, which is worse. A '
-          'platform swings its teleporters toward you.',
-          effects: [
-            Fight(
-              special: SpecialEnemy.neoTerranPlatform,
-              scrap: 2,
-              winCredits: 100,
-            ),
-          ],
-        ),
-      ]),
+      Choice(
+        'Cross the line',
+        [
+          Outcome(
+            'The buoys go quiet the moment you cross, which is worse. A '
+            'platform swings its teleporters toward you.',
+            effects: [
+              Fight(
+                special: SpecialEnemy.neoTerranPlatform,
+                scrap: 2,
+                winCredits: 100,
+                // Firing on Neo Terra is the one thing a colony never
+                // forgives: loyalty falls to nothing, whatever it was, and
+                // the mutiny comes before the next dock.
+                winEffects: [ColonyChange(loyalty: -100), SetFlag(mutinyDue)],
+              ),
+            ],
+          ),
+        ],
+        consequence: 'Destroy the platform, and your humans will turn on you.',
+      ),
     ],
   ),
   BrawlEvent(

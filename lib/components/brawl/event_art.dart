@@ -22,6 +22,7 @@ const eventArt = <String, Alignment>{
   'nobody_abandoned': Alignment.center,
   'gift_boarders': Alignment.center,
   'wrong_warp': Alignment.center,
+  'neo_terra_mutiny': Alignment.center,
   'neo_terra_war': Alignment(0.85, 0),
   'veterans_home': Alignment(-0.3, 0),
   'the_helmet': Alignment.center,

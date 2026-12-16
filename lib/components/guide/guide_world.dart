@@ -251,8 +251,18 @@ List<Widget> guideWorld() => [
         'trained to kill the species of the Republic. Forty seconds into the '
         'fight his teleporter boards your ship, and you are dead. Run for it, '
         'or kill him first. Put every last human off your ship and he comes '
-        'at once. A ship that cares for its humans, with a Human Hospital or '
-        'better, never hears from him otherwise.',
+        'at once, hunting you, and running is a gamble. A ship that cares for '
+        'its humans, with a Human Hospital or better, never hears from him '
+        'otherwise.',
+      ),
+      GuideText(
+        'He does his homework. He studies your ship as it leaves the dock and '
+        'brings the defences that stop what it fires: shields for lasers, '
+        'drones for missiles, jammers for teleport bombs, at the tier of your '
+        'best gun, and one card he always brings against your species. Your '
+        'sensors show what he brought. He never sees what\'s in your hold: '
+        'swap a weapon he didn\'t prepare for into the triforce before the '
+        'fight, and his homework is wasted.',
       ),
       GuideCardRow([('nobody_boarding_teleporter', 'Nobody\'s teleporter')]),
       GuideText(

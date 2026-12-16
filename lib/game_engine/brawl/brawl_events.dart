@@ -76,6 +76,10 @@ const strikeLoyalty = 20;
 const boardingParty = 'boarding_party';
 const boardedHull = 0.8;
 
+/// The flag set when the captain destroys a Neo Terran defence platform:
+/// the colony mutinies in transit, before the next dock, which clears it.
+const mutinyDue = 'mutiny_due';
+
 /// Hell Brandy, which Hell and the pipe both deal in.
 const hellBrandy = 'goods_brandy';
 

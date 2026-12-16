@@ -18,8 +18,9 @@ void applyBrawlEffect(
   switch (effect) {
     case GainCredits(:final amount):
       s.credits = max(0, s.credits + amount);
-    case HullChange(:final amount, :final lethal):
-      s.hull = min(s.stats.maxHull, s.hull + amount);
+    case HullChange(:final amount, :final lethal, :final ofMax):
+      final change = amount + (s.stats.maxHull * ofMax).round();
+      s.hull = min(s.stats.maxHull, s.hull + change);
       if (s.hull <= 0) {
         if (lethal) {
           s
@@ -121,17 +122,33 @@ void applyBrawlEffect(
       s.flags.add(draftOn);
       s.counters[draftRoundKey] = s.round;
     case Secede():
-      final leaving = s.humans.count;
-      s
-        ..humans = s.humans.copyWith(count: 0)
-        ..flags.add(colonySeceded)
-        ..flags.remove(colonyStrike);
-      s.loadout.colony.fillRange(0, s.loadout.colony.length, null);
+      final leaving = _emptyColony(s);
+      s.flags.add(colonySeceded);
       lines.add(
         '$leaving humans left with the House of the Elephant, and took their '
         'homes with them.',
       );
+    case CastOff():
+      final leaving = _emptyColony(s);
+      lines.add(
+        '$leaving humans drifted away, and took their homes with them.',
+      );
+    case ColonyLoss(:final share):
+      final dead = (s.humans.count * share).round();
+      s.humans = s.humans.copyWith(count: s.humans.count - dead);
+      if (dead > 0) lines.add('$dead humans died.');
   }
+}
+
+/// Every human leaves the ship, with the colony grid's cards. Returns how
+/// many went.
+int _emptyColony(BrawlState s) {
+  final leaving = s.humans.count;
+  s
+    ..humans = s.humans.copyWith(count: 0)
+    ..flags.remove(colonyStrike);
+  s.loadout.colony.fillRange(0, s.loadout.colony.length, null);
+  return leaving;
 }
 
 void gainCard(
