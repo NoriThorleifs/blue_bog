@@ -5,6 +5,8 @@ import 'package:blue_bog/game_engine/gambling/blackjack.dart';
 import 'package:blue_bog/game_engine/rng.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/gambling_bot.dart';
+
 const engine = BrawlEngine();
 
 BrawlState at(String station) => engine.start(Species.tern, seed: 1).clone()
@@ -61,7 +63,7 @@ void main() {
       final mine = isBlackjack(hand.player);
       final theirs = isBlackjack(hand.dealer);
       expect(hand.over, mine || theirs);
-      if (mine && !theirs) expect(hand.payout, 50, reason: '3 to 2');
+      if (mine && !theirs) expect(hand.payout, 44, reason: '6 to 5');
       if (mine && theirs) expect(hand.status, HandStatus.push);
       if (theirs && !mine) expect(hand.status, HandStatus.lost);
     }
@@ -124,5 +126,23 @@ void main() {
   test('leaving the station forfeits a hand on the table', () {
     final s = at('orcha')..blackjack = table([10, 6], [10, 7], deck: [9]);
     expect(engine.launch(s).blackjack, isNull);
+  });
+
+  test('basic strategy still leaves the house a little ahead', () {
+    final rng = GameRng(21);
+    var staked = 0, back = 0;
+    for (var i = 0; i < 200000; i++) {
+      var h = Blackjack.deal(100, rng);
+      while (!h.over) {
+        h = switch (basicStrategy(h, canDouble: true)) {
+          Move.hit => h.hit(),
+          Move.stand => h.stand(),
+          Move.double => h.doubleDown(),
+        };
+      }
+      staked += h.stake;
+      back += h.payout;
+    }
+    expect(back / staked, inInclusiveRange(0.975, 0.995));
   });
 }

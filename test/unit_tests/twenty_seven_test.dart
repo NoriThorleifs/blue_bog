@@ -5,6 +5,8 @@ import 'package:blue_bog/game_engine/gambling/twenty_seven.dart';
 import 'package:blue_bog/game_engine/rng.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/gambling_bot.dart';
+
 const engine = BrawlEngine();
 
 BrawlState at(String station) => engine.start(Species.tern, seed: 1).clone()
@@ -59,10 +61,10 @@ void main() {
     expect(table(24, [3]).take(0, rng).status, CountStatus.won);
   });
 
-  test('9 pays 1.5 times the stake to walk away, 27 pays 4.5 times', () {
+  test('9 pays 1.2 times the stake to walk away, 27 pays 4.5 times', () {
     final rng = GameRng(1);
     final nine = table(6, [3, 1, 2]).take(0, rng);
-    expect(nine.walk().payout, 30);
+    expect(nine.walk().payout, 24);
     expect(table(24, [3]).take(0, rng).payout, 90);
     expect(table(6, [3, 1, 2]).take(1, rng).payout, 0);
     expect(nine.keepCounting(rng).status, CountStatus.counting);
@@ -97,28 +99,8 @@ void main() {
     expect(gone.credits, 480);
   });
 
-  test('walking at 9 returns close to the stake on average', () {
-    final rng = GameRng(7);
-    var paid = 0;
-    const games = 20000;
-    for (var i = 0; i < games; i++) {
-      var g = TwentySeven.deal(100, rng);
-      while (!g.over) {
-        if (g.status == CountStatus.holy) {
-          g = g.walk();
-          continue;
-        }
-        final up = g.triad[0];
-        final target = g.count < holyStop ? holyStop : holyGoal;
-        final safe = !busts(g.count + up);
-        final pick = safe && (g.count + up <= target || g.count > holyStop)
-            ? 0
-            : 1;
-        g = g.take(pick, rng);
-      }
-      paid += g.payout;
-    }
-    final returned = paid / (games * 100);
-    expect(returned, inInclusiveRange(0.85, 1.05));
+  test('even played perfectly, the house keeps a little of every stake', () {
+    // Counting every tile seen, worked out exactly: about 98.5%.
+    expect(valueOf(0, (9, 9, 9)), inInclusiveRange(0.97, 0.99));
   });
 }

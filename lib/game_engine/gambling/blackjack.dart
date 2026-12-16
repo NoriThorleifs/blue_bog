@@ -1,8 +1,12 @@
-/// Blackjack, the human card game, from a fresh 52-card deck every hand.
+/// Blackjack, the human card game, dealt from a shoe of [shoeDecks] decks
+/// that lasts the whole visit to a station: the dealer shuffles only when
+/// the cut card comes out ([cutCard] cards left) or a new captain sits
+/// down. So the cards gone tell a counter what's left, and the count is
+/// worth keeping.
 ///
 /// - Get closer to 21 than the dealer without going over. Aces count 1 or
 ///   11, faces 10.
-/// - An ace and a ten-card on the deal is blackjack: 3 to 2, unless the
+/// - An ace and a ten-card on the deal is blackjack: 6 to 5, unless the
 ///   dealer has one too.
 /// - Hit for another card, stand, or double down on the first two cards:
 ///   double the stake, take exactly one more card, and stand.
@@ -49,15 +53,30 @@ bool isBlackjack(List<PlayingCard> hand) =>
 
 const blackjackGoal = 21;
 
+/// Decks shuffled together into the shoe.
+const shoeDecks = 2;
+
+/// The dealer shuffles a fresh shoe before a hand when this few cards are
+/// left: about the last quarter is never dealt.
+const cutCard = 26;
+
+/// A fresh shoe of [shoeDecks] decks, shuffled.
+List<PlayingCard> freshShoe(GameRng rng) => rng.shuffled([
+  for (var d = 0; d < shoeDecks; d++)
+    for (var i = 0; i < 52; i++) PlayingCard(i),
+]);
+
 /// The dealer stands on this or more, soft or hard.
 const dealerStands = 17;
 
 /// Stakes on offer, as at the roulette table. All in is always allowed.
 const blackjackStakes = [25, 50];
 
-/// Payouts: 5/2 of the stake for blackjack (3 to 2 and the stake back),
-/// double for a win, the stake back for a push.
-int blackjackPayout(int stake) => stake * 5 ~/ 2;
+/// Payouts: 11/5 of the stake for blackjack (6 to 5 and the stake back),
+/// double for a win, the stake back for a push. At 3 to 2 basic strategy
+/// all but broke even; at 6 to 5 it gives back about 98.4% of what is
+/// staked (tool/gambling_odds.dart).
+int blackjackPayout(int stake) => stake * 11 ~/ 5;
 int winPayout(int stake) => stake * 2;
 
 enum HandStatus {
@@ -89,6 +108,7 @@ class Blackjack {
     required this.dealer,
     required this.status,
     this.doubled = false,
+    this.shuffled = false,
   });
 
   /// Everything staked on this hand, doubled if the captain doubled down.
@@ -103,6 +123,9 @@ class Blackjack {
   final List<PlayingCard> dealer;
   final HandStatus status;
   final bool doubled;
+
+  /// Whether the dealer shuffled a fresh shoe for this hand.
+  final bool shuffled;
 
   bool get over => status != HandStatus.playing;
 
@@ -120,11 +143,17 @@ class Blackjack {
     _ => 0,
   };
 
-  /// A fresh deck, shuffled, and two cards each: the captain, the dealer,
-  /// the captain, the dealer's hole card. A blackjack on either side ends
-  /// the hand at once.
-  static Blackjack deal(int stake, GameRng rng) {
-    final deck = rng.shuffled([for (var i = 0; i < 52; i++) PlayingCard(i)]);
+  /// Two cards each from [shoe], what's left of the shoe after the last
+  /// hand, or from a fresh one if there's none or the cut card is out:
+  /// the captain, the dealer, the captain, the dealer's hole card. A
+  /// blackjack on either side ends the hand at once.
+  static Blackjack deal(
+    int stake,
+    GameRng rng, {
+    List<PlayingCard>? shoe,
+  }) {
+    final shuffled = shoe == null || shoe.length <= cutCard;
+    final deck = shuffled ? freshShoe(rng) : shoe;
     final player = [deck[0], deck[2]];
     final dealer = [deck[1], deck[3]];
     final status = switch ((isBlackjack(player), isBlackjack(dealer))) {
@@ -139,6 +168,7 @@ class Blackjack {
       player: player,
       dealer: dealer,
       status: status,
+      shuffled: shuffled,
     );
   }
 
@@ -186,6 +216,7 @@ class Blackjack {
     dealer: dealer,
     status: status,
     doubled: doubled,
+    shuffled: shuffled,
   );
 
   Blackjack _with({
@@ -201,5 +232,6 @@ class Blackjack {
     dealer: dealer ?? this.dealer,
     status: status,
     doubled: doubled ?? this.doubled,
+    shuffled: shuffled,
   );
 }

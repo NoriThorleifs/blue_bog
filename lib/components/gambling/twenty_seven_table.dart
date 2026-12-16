@@ -146,7 +146,7 @@ class _TwentySevenTableState extends ConsumerState<TwentySevenTable>
                     child: Text(
                       'Take one tile from each triad and add it to the count. '
                       'Bust on one over a multiple of three, or past 27. On 9 '
-                      'you may walk away with 1.5× your stake. Reach 27 for '
+                      'you may walk away with 1.2× your stake. Reach 27 for '
                       '4.5×.',
                       style: text.bodySmall?.copyWith(color: Colors.white),
                     ),

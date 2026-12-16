@@ -488,7 +488,7 @@ class _HouseRules extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        'BLACKJACK PAYS 3 TO 2',
+        'BLACKJACK PAYS 6 TO 5',
         style: TextStyle(
           color: Color(0x99E8C15A),
           letterSpacing: 3,

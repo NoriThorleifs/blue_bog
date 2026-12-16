@@ -118,8 +118,8 @@ BrawlState _try(BrawlState s, BrawlState Function() f) {
 }
 
 /// A card aboard that isn't part of [plan], to sell to make room: the
-/// cheapest one in the hold or a slot.
-CardSpot? _filler(BrawlState s, BuildPlan plan) {
+/// cheapest one in the hold or a slot. Commodities only if [sellGoods].
+CardSpot? _filler(BrawlState s, BuildPlan plan, {bool sellGoods = true}) {
   CardSpot? best;
   var bestPrice = 1 << 30;
   for (final spot in s.loadout.occupiedSpots) {
@@ -127,6 +127,7 @@ CardSpot? _filler(BrawlState s, BuildPlan plan) {
     final card = equipmentById(s.loadout.at(spot)!);
     if (plan.families.contains(card.family)) continue;
     if (card.kind == CardKind.mission) continue;
+    if (!sellGoods && card.kind == CardKind.commodity) continue;
     if (!s.market.buys(card)) continue;
     if (card.price < bestPrice) {
       best = spot;
@@ -137,9 +138,11 @@ CardSpot? _filler(BrawlState s, BuildPlan plan) {
 }
 
 /// Shops at a station like a practised captain building toward [plan].
-BrawlState shopFor(BrawlState s, BuildPlan plan) {
+/// Unless [sellGoods] is false (a trader is holding them for a better
+/// price), commodities are sold wherever they fetch the usual price.
+BrawlState shopFor(BrawlState s, BuildPlan plan, {bool sellGoods = true}) {
   // Commodities are for selling where they pay.
-  for (var i = s.loadout.hold.length - 1; i >= 0; i--) {
+  for (var i = s.loadout.hold.length - 1; i >= 0 && sellGoods; i--) {
     final id = s.loadout.hold[i];
     if (equipmentById(id).kind == CardKind.commodity &&
         _engine.sellValue(s, id) >= _engine.median(s, id)) {
@@ -161,7 +164,7 @@ BrawlState shopFor(BrawlState s, BuildPlan plan) {
       var next = _try(s, () => _engine.buy(s, i));
       while (identical(next, s)) {
         // No room: sell something that isn't part of the plan.
-        final spot = _filler(s, plan);
+        final spot = _filler(s, plan, sellGoods: sellGoods);
         if (spot == null) break;
         s = _try(s, () => _engine.sell(s, spot));
         next = _try(s, () => _engine.buy(s, i));
@@ -279,13 +282,17 @@ class BotRun {
 
 /// Plays a brawl with [plan], fighting on past the win until the ship is
 /// lost or [maxFights] are won. [replan], if given, picks the plan afresh
-/// before every shop and choice.
+/// before every shop and choice. [atDock] runs at every dock before the
+/// shopping (trading, gambling); with [sellGoods] false the builder leaves
+/// commodities to it.
 BotRun playBuilder(
   BrawlState s,
   BuildPlan plan, {
   int maxFights = 40,
   int? Function(BrawlState)? pick,
   BuildPlan Function(BrawlState)? replan,
+  BrawlState Function(BrawlState)? atDock,
+  bool sellGoods = true,
   void Function(String step, BrawlState before, BrawlState after)? watch,
 }) {
   int? fullAt;
@@ -295,8 +302,9 @@ BotRun playBuilder(
   while (!s.lost && !s.retired && s.fightsWon < maxFights && steps++ < 2000) {
     if (s.docked) {
       banked[s.round] = s.credits;
+      if (atDock != null) s = atDock(s);
       final before = s;
-      s = shopFor(s, replan?.call(s) ?? plan);
+      s = shopFor(s, replan?.call(s) ?? plan, sellGoods: sellGoods);
       watch?.call('shop', before, s);
       fullAt ??= s.hasFullBuild ? s.fightsWon : null;
       s = _engine.launch(s);

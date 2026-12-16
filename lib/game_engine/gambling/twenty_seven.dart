@@ -6,7 +6,7 @@
 /// count.
 ///
 /// - One over a multiple of three (1, 4, 7 … 25) loses the stake.
-/// - 9, Holy 2: walk away with 1.5 times the stake, or keep counting.
+/// - 9, Holy 2: walk away with 1.2 times the stake, or keep counting.
 /// - 27, Holy 3: 4.5 times the stake.
 /// - Past 27: the count overshot, and the stake is lost.
 library;
@@ -20,8 +20,10 @@ const tileValues = [1, 2, 3];
 const holyStop = 9;
 const holyGoal = 27;
 
-/// Payouts, in halves of the stake: 3/2 at 9, 9/2 at 27.
-int walkPayout(int stake) => stake * 3 ~/ 2;
+/// Payouts: 6/5 of the stake at 9, 9/2 at 27. Played perfectly, counting
+/// every tile seen, the game gives back about 98.5% of what is staked
+/// (tool/gambling_odds.dart): the house wins, a little, like every table.
+int walkPayout(int stake) => stake * 6 ~/ 5;
 int goalPayout(int stake) => stake * 9 ~/ 2;
 
 /// Whether the count busts here: one over a multiple of three, or past 27.

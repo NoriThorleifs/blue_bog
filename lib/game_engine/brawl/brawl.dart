@@ -379,8 +379,9 @@ class BrawlEngine {
     });
   }
 
-  /// Deals a hand of blackjack. The stake is one of [blackjackStakes], or
-  /// every credit the captain has, and is paid up front.
+  /// Deals a hand of blackjack from the station's shoe. The stake is one of
+  /// [blackjackStakes], or every credit the captain has, and is paid up
+  /// front. Leaving the station takes the captain away from the shoe.
   BrawlState dealBlackjack(BrawlState state, int stake) {
     _requireDocked(state);
     if (state.blackjack case final hand? when !hand.over) {
@@ -392,7 +393,8 @@ class BrawlEngine {
     }
     if (state.credits < stake) throw IllegalMove('Not enough credits');
     return _step(state, (s, rng) {
-      final hand = Blackjack.deal(stake, rng);
+      // The shoe lasts the visit: what the last hand left of it.
+      final hand = Blackjack.deal(stake, rng, shoe: s.blackjack?.deck);
       s
         ..credits += hand.payout - stake
         ..blackjack = hand
