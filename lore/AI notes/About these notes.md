@@ -7,7 +7,7 @@ The rule: the lore is 100% written by the author. AI may criticise, give feedbac
 - [[Mister Jay]]: the coffin plan, drafted from the author's description.
 - [[Shining-head]]: a summary of the outline and the author's answers, plus the names "The Entity" and "Radio Host".
 - [[How the species look]]: the author's decisions on how each species looks, with the concept art. Its first-person lines ("I originally imagined them as silicon-based") are the AI writing as the author, from what the author said.
-- [[Nobody]]: added in a Claude session (commit `105e242`, 2026-10-09). No transcript survives to prove who wrote the words, and it reads like AI prose. If the words are yours, move it back to `lore/`.
+- [[Nobody]]: added in a Claude session (commit `105e242`, 2026-10-09). No transcript survives to prove who wrote the words, and it reads like AI prose. If the words are yours, move it back to `lore/`. Your own account of Nobody is now [[The Nobody program]] (2026-12-17).
 
 ## Bookkeeping and feedback
 - [[Lore gaps - still open]]: the AI's summary of what [[lore_gaps]] left open (it used to be that note's second half).
