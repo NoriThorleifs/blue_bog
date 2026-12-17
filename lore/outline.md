@@ -9,7 +9,7 @@ The Unfortunates are created ?by their biological masters?.
 The Havi create a supercomputer inside the high gravity world *Original name of Neo Terra* to serve as a doomsday vault of information. This supercomputer is given the consciousness of the Havi scientist shining-head.
 
 Shining-head was created in secret and neo-terra was considered as an agricultural world, but it was an abandoned project due to the world's high gravity making it inherently inefficient due to the cost of getting goods into orbit to be exported.
-The uploaded chose this world in secret because they knew nobody would come looking for anything on a world that was only reachable through sublight and the world was an unassuming failed endevour. SHining-head was buried far enough underneath the surface that even if anywone scanned the world, nothing would come up. 
+The uploaded chose this world in secret because they knew nobody would come looking for anything on a world that was only reachable through sublight and the world was an unassuming failed endeavour. Shining-head was buried far enough underneath the surface that even if anyone scanned the world, nothing would come up. 
 
 In an effort to boost efficiency, a Havi scientist creates the first ternary nanobots. These nanobots will go on to become the Tern. The Unfortunates are concerned that these nanobots will make them obsolete in the eyes of their masters.
 
@@ -20,11 +20,11 @@ The unfortunates, led by the eldest one, decide that they want to create their o
 
 During the time when this pipe is open, the unfortunates visit earth and collect biological samples, but they fail to follow all their first visit protocols, leaving behind some technology.
 
-The gateway's pipe collapses. The eldest one decides that the best course of action is to sweep it under the rug and seal the gateway portal in Kyndari. This leaves Sol with a one way gateway to Hell. This gateway begins to suck matter from Hell before it is naturally sealed by a large demon. The matter ejected from Hell becomes the centaur 10199 Chariklo and Pluto. The gateway is located outside the Kupier belt but is invisible, but the gravitational forces of the other side of the gate are still expressed on the other side. The gateway is known as "planet X" when humans first gain instruments powerful enough to measure the effects it has on celestial bodies around it.
+The gateway's pipe collapses. The eldest one decides that the best course of action is to sweep it under the rug and seal the gateway portal in Kyndari. This leaves Sol with a one way gateway to Hell. This gateway begins to suck matter from Hell before it is naturally sealed by a large demon. The matter ejected from Hell becomes the centaur 10199 Chariklo and Pluto. The gateway is located outside the Kuiper belt but is invisible, but the gravitational forces of the other side of the gate are still expressed on the other side. The gateway is known as "planet X" when humans first gain instruments powerful enough to measure the effects it has on celestial bodies around it.
 
 The Havi civil war starts. *Insert reason for civil war here*
 
-The sol gate came first, then the civil war. It took the humans quite a while to gain a foothold in hell and then advance to the point where they became an existential threat to the demons. The unfortunates gathered thge samples from terra a long time before the havi civil war happened, and the development of consumers and bioengineering was gradual.
+The sol gate came first, then the civil war. It took the humans quite a while to gain a foothold in hell and then advance to the point where they became an existential threat to the demons. The unfortunates gathered the samples from terra a long time before the havi civil war happened, and the development of consumers and bioengineering was gradual.
 
 Using the samples collected on earth, the unfortunates help the Havi create the consumers. The Havi do not question where the samples came from.
 
@@ -75,7 +75,7 @@ The codes are as follows:
 - Code Blue: The humans are accepted by the Republic and have become meaningful allies to them. This can only be used when the humans are granted a planet to settle on.
 - Code Red: The Republic has decided to eliminate or enslave the humans.
 - Code Yellow: The humans are fighting an existential threat that is not the Republic.
-- Code Green: The Republic is desparate for help and helping them now will give great leverage to the humans.
+- Code Green: The Republic is desperate for help and helping them now will give great leverage to the humans.
 
 The terran humans created the progenitus using their old technology and materials they had access to in the old age. The hellborn then led the progenitus through hell with a shell around it so that it wouldn't be covered in hell's alcohol through the journey. A hole was punched 5 lightyears from kepler and the progenitus fed through it, the shell around the progenitus was shed after the hole had closed behind it.
 
@@ -83,13 +83,13 @@ The terran humans created the progenitus using their old technology and material
 
 The observation station in *Havi name for Kepler system* detects an incoming ship headed for them. They first think it's a Consumer attack and raise all alarms. They then realize it's a completely new race that's appeared out of the blue. [[introduction]]
 
-The Tern Tjí-li-la-jei physically intercepts the Human colony ship Progenitus and boards it to learn the human language in preparation for the arrival of the emissary.
+The Tern Tjí-Li-La-Jay physically intercepts the Human colony ship Progenitus and boards it to learn the human language in preparation for the arrival of the emissary.
 
 The emissary warps directly onto the Progenitus to make a formal first contact with the Humans.
 
 The humans make their wishes clear they come in peace and have traveled for 6005 years to this distant planet using sub-light speed the whole way. They want to colonize the planet they came all this way for, and the planet isn't colonized by anyone else.
 
-The Republic begins debating whether or not to allow the humans to settle. This would include annulling the pre-war law that nobody was allowed to settle on the planet so that natural evolution could be observed. The Human representatives and Tjí-li-la-jei are brought to the Center for a first contact diplomatic mission. 
+The Republic begins debating whether or not to allow the humans to settle. This would include annulling the pre-war law that nobody was allowed to settle on the planet so that natural evolution could be observed. The Human representatives and Tjí-Li-La-Jay are brought to the Center for a first contact diplomatic mission. 
 
 When the humans arrive, the Unfortunates avoid all contact with them because they realize that they're from the doomed world that had a one way gate to hell. The eldest one fears that if people find out that they visited their world already, it will lead to the republic figuring out that he caused the gatecrash. 
 The eldest one knows the Human story about their sun blowing up is bullshit, but he can't call them out.
@@ -127,8 +127,8 @@ The Councillors meet with the humans and see the state of Neo Terra. It is a war
 The humans have been stealing multiple technologies from every race in the republic and making them into weapons. This includes psychic abilities.
 The human leader *name of human female protagonist* is a psycher and blind. She speaks to the representatives and mentions that there is only one big hive that they need to get rid of, but it's 5 km below the surface. This is why they have a space station that does nothing but bomb one point on the surface. The overseer shows off their power by teleporting to the heart of the hive and destroying it. 
 The main station of shining-head is revealed to be somewhere 12 km below the surface. The capital city is built on top of it. The humans had tried digging down to see if they could find out more about it, but shining-head had threatened to blow up the planet's core and killing everyone. The humans don't feel like sharing their new home world with this psycho AI.
-Neo-terra is the human's only hope of legally having a world of their own. When they start being contacted by shining-head, they don't know what it is. When they make it clear that they don't want to share the world, the entity threatens to blow up the world. This leaves the humans is a big predicament because they want to take neo-terra on their own without any outside help so that they can claim total ownership without any caveats. Everyone is unaware of the facct that shining-head is bluffing, it doesn't have the capability to blow up the world and even if it did, they would choose self preservation. The humans create operating procedures and protocols to make sure that broadcasts from shining-head are not heard because they recognize the fact that it is attempting to indoctrinate them and teaching a different version of history than the republic has taught them. Shining-head is also capable of hacking human computers via radio and manipulating megnetic waves long range. This makes it critical to keep shining-head from attempting to destroy them while they figure out how to get rid of it without it knowing or learning to coexist with it.
-At the time when the overseer find out about shining-head's existence on neo-terra, the human leadership still doesn't know how to deal with it and they're focusing on eliminating the consumenrs first.
+Neo-terra is the humans' only hope of legally having a world of their own. When they start being contacted by shining-head, they don't know what it is. When they make it clear that they don't want to share the world, the entity threatens to blow up the world. This leaves the humans in a big predicament because they want to take neo-terra on their own without any outside help so that they can claim total ownership without any caveats. Everyone is unaware of the fact that shining-head is bluffing, it doesn't have the capability to blow up the world and even if it did, they would choose self preservation. The humans create operating procedures and protocols to make sure that broadcasts from shining-head are not heard because they recognize the fact that it is attempting to indoctrinate them and teaching a different version of history than the republic has taught them. Shining-head is also capable of hacking human computers via radio and manipulating magnetic waves long range. This makes it critical to keep shining-head from attempting to destroy them while they figure out how to get rid of it without it knowing or learning to coexist with it.
+At the time when the overseer finds out about shining-head's existence on neo-terra, the human leadership still doesn't know how to deal with it and they're focusing on eliminating the consumers first.
 
 The overseer teleports themself and the republican representatives and *name of human female protagonist* to the core of shining-head, calling its bluff. 
 After the overseer kills shining-head in an epic duel of wits, *name of human female protagonist* decides that she is going to set the galaxy free by killing the last Havi. She uses her psychic abilities to warp all of them to the Mourner's domain. Here it is revealed that the Mourner's planet is the Havi home world. The overseer is pulled into the black hole. *name of human female protagonist* is able to get herself and the counselors out by asking the Mourner politely. They hitch a ride with the first Republican ship to see the Mourner, this ship contains the ancestor of *name of human female protagonist*. This creates a bootstrap paradox.

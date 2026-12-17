@@ -12,15 +12,15 @@ in Hell is not fully understood, but it is known through experimentation that it
 can only be measured by taking an analog clock onboard a ship and comparing how much time it gained or lost compared to an identical clock. Humans are the only species crazy enough to attempt to use the negative time passing to speed up logistics, but a successful run can have a parcel shipped to its destination before it is ordered. The only way to explore hell or take any path other than what is outlined by the barrier is to be inside a gateway pipe and have a demon briefly pierce the barrier and then squeeze the ship through that piercing. There is only one route that humans are able to do this regularly in, and that's because there's a larger demon that's seemingly using the barrier pipe as a chew toy. Thankfully this demon does not have a mouth, it's just a bunch of teeth.
 
 The hellborn humans had advanced in technology much faster due to the time passing much faster in hell. They had been studying the remains of havi technology within hell for millennia and figured out how to replicate the technology to create new gates. This is approximately how that process is done:
-- the gates are manufactured beforehand and come curled up on themselves andd ready to be deployed
+- the gates are manufactured beforehand and come curled up on themselves and ready to be deployed
 - the exact coordinates of the two points in the milky way are calculated and matched to coordinates in hell.
 - the area around each of the two points is cleared of demons
 - the area between the two points is cleared of demons
-- temporary defensive structures are placed around the areas that have been cleared if this is a long distance gate such as from the center to tre-tre-tene, but is not as necessary for short distances such as sol to kyndari.
+- temporary defensive structures are placed around the areas that have been cleared if this is a long distance gate such as from the center to Træ Træ Tene, but is not as necessary for short distances such as sol to kyndari.
 - the gates are prepared and put into place in their respective points in hell.
 - using highly advanced sci-fi technology, the two holes between dimensions are punched at the same time
 - the gates must immediately expand into their holes to stabilize them, otherwise the hole will quickly collapse.
 - the two gates begin pairing and projecting the pipe between them.
-- once the pipe is stable, you've finished making a gateway between two places that is stable for as long at the gates are maintained properly.
+- once the pipe is stable, you've finished making a gateway between two places that is stable for as long as the gates are maintained properly.
 
 The havi are powerful enough to enter and exit hell at will and can propel themselves at incredible speed.
