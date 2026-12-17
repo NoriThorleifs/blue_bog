@@ -15,11 +15,11 @@ Git can't tell your own words that an AI later reworded from AI prose. So a 🤖
 | --- | --- | --- | --- |
 | 🔴 Major | 1 | 3 | 3 |
 | 🟠 Moderate | 2 | 7 | 11 |
-| 🟡 Minor | 13 | 1 | 4 |
+| 🟡 Minor | 11 | 2 | 5 |
 
 | AI suspicion | 🧑 | 🤖 | 🤖🤖 | 🤖🤖🤖 |
 | --- | --- | --- | --- | --- |
-| Points | 38 | 5 | 1 | 1 |
+| Points | 39 | 5 | 1 | 0 |
 
 ## 🔴 Major
 
@@ -117,7 +117,7 @@ Git can't tell your own words that an AI later reworded from AI prose. So a 🤖
 - [x] 🟠 ✅ 🧑 **The Consumer program starts before the war that comes after it.** The Sol gate came first, then the civil war; the samples were taken long before, and the Consumers were developed gradually. The civil war line in the outline was moved to after the Sol gate's collapse, with your answer under it (outline).
 - [x] 🟠 ✅ 🧑 **The Havi lost track of their own doomsday vault.** Shining-head was made in secret by the uploaded side, on an abandoned agricultural world reachable only at sublight, buried too deep for any scan (outline).
 - [x] 🟠 ✅ 🧑 **The humans hide Shining-head from the Republic.** Neo Terra is their only hope of a world of their own, without caveats. Shining-head threatens to blow up the world (a bluff nobody knows is a bluff), hacks computers over radio and preaches its own history, so the humans block its broadcasts while they work out how to get rid of it, and they are busy with the Consumers first (outline).
-- [x] 🟠 ✅ 🧑 **The game puts Hellborn agents in a crew that has none.** The Progenitus crew is 100% Terran at first contact. Agents trickle in later as cheap labour on unregistered ships, then in more skilled jobs, and at last teleport onto ships that enter Hell ([[lore/Hellborn agents and the House of the Elephant|Hellborn agents and the House of the Elephant]]). *The game still gives the starting crew a 25% chance of agents (`Game design - map and story.md` and the story code).*
+- [x] 🟠 ✅ 🧑 **The game puts Hellborn agents in a crew that has none.** The Progenitus crew is 100% Terran at first contact. Agents trickle in later as cheap labour on unregistered ships, then in more skilled jobs, and at last teleport onto ships that enter Hell ([[lore/Hellborn agents and the House of the Elephant|Hellborn agents and the House of the Elephant]]). The game's 25% chance of agents is for the crew of the player's ship, which isn't the Progenitus, so it doesn't contradict this (you, in chat on 2026-12-17).
 - [x] 🟠 ✅ 🧑 **The Grönigen name crosses from the colonists to the Hellborn.** Odin has no Hellborn heritage but unknowingly married a Hellborn spy; Lady Idun and Sella are with the House of the Elephant, a Hellborn psyop; General Grönigen may be related, many times removed because of Hell's time ([[lore/Hellborn agents and the House of the Elephant|Hellborn agents and the House of the Elephant]]). That fits the game's faction table, which has him lead the Hellborn.
 - [x] 🟠 ✅ 🧑 **Who made Nobody, and why do hospitals keep him away?** A secret human super soldier program against the Gor; every soldier is named Nobody. A hospital aboard means the ship cares for its humans, and Nobody only goes after Republic individuals who threaten humanity ([[lore/The Nobody program|The Nobody program]]).
 - [x] 🟠 ✅ 🧑 **Why five captains?** It comes from the novel's many viewpoint characters. After first contact (Mister Jay, the emissary, Ben and Barbara, Owie, the chamber of debates, the Gor finding human fighting sports), the Republic has five captains fly new ships that carry a member species and a host of humans, to see how well they work together ([[lore/The five captains|The five captains]]).
@@ -129,7 +129,6 @@ Git can't tell your own words that an AI later reworded from AI prose. So a 🤖
 ## 🟡 Minor
 
 - [ ] 🟡 ❌ 🧑 **What is warping?** The emissary "warps directly onto the Progenitus" and the Overseer teleports. Is that the Havi entering and leaving Hell at will ([[lore/how FTL works|how FTL works]]), and who is the emissary, if not a Havi?
-- [ ] 🟡 ❌ 🤖🤖🤖 **One Nobody or many?** In [[lore/The Nobody program|The Nobody program]] every super soldier of the program is named Nobody. The game's Nobody is one man who comes for the captain, and so is the AI note [[Nobody]]. Is the game's Nobody one soldier of many? *AI-suspect: the single man exists only in the AI note and the game.*
 - [ ] 🟡 ❌ 🧑 **Lady Idun's age.** Hellborn agents only start arriving once the humans have met the Republic, so Odin married Idun's mother after first contact. Yet Idun is grown and leads the House of the Elephant within the story's span. Was she raised in Hell, where time runs faster, or does the story run that long?
 - [ ] 🟡 ❌ 🧑 **When are the five captains chosen?** [[lore/The five captains|The five captains]] isn't on the outline's timeline: is it before or after the raid on Orcha and the war for Neo Terra? The Gor main character's name and each species' reason for taking part are still open (you left them as placeholders).
 - [ ] 🟡 ❌ 🤖 **Is the Center–Træ Træ Tene gate a Hellborn gate?** Your gate-making steps use "from the center to tre-tre-tene" as the example of a long-distance gate. In the coffin plan that gate is an old dead gate that Mister Jay reopens, with the Hellborn secretly helping. Is the example a hint, or only an example? *AI-suspect: the coffin plan is written down only in the AI draft [[Mister Jay]].*
@@ -140,14 +139,9 @@ Git can't tell your own words that an AI later reworded from AI prose. So a 🤖
 - [ ] 🟡 ❌ 🧑 **Who made the Unfortunates?** The outline still has "?by their biological masters?", and the species note says nobody knows.
 - [ ] 🟡 ❌ 🧑 **A garbled sentence in [[lore/Kyndari|Kyndari]].** "The Humans discovered the system and figured out that they were the first people to reach their world and mess with their politics." Who was first to reach whose world, and whose politics?
 - [ ] 🟡 ❌ 🧑 **The two neutral systems.** The Gor's demilitarisation made "two systems" neutral, but they're never named. Is one of them Orcha?
-- [ ] 🟡 ❌ 🧑 **Spelling and name slips** (I can fix these if you want):
-  - Tjí-li-la-jei (outline, twice) vs Tjí-Li-La-Jay;
-  - Gor-Dhum (species note, Gor section) and Gor Dhum ([[lore/Orcha|Orcha]]) vs Ghor-Dhum;
-  - "Bhun" in the raid on Orcha;
-  - "Kupier belt" in the outline;
-  - "Center of interstellar tourism" vs "center for intergalactic tourism" (The-Overseer);
-  - from your answers, now in the notes: tre-tre-tene (Træ Træ Tene), SHining-head, andd, thge, facct, megnetic, consumenrs, anywone, endevour, beccause, rouge (rogue), desparate, prestiege, existance, independant, huamns, everone, recieved, dialouge, disussion, beurocracy, mebmer, eacch; "as long at the gates", "the overseer find out", "hears new about", "The try to meet", "then he would be" (than).
+- [ ] 🟡 🚧 🧑 **Spelling and name slips.** Fixed on 2026-12-17 in every human note, your response file included: the typos in your answers, Tjí-li-la-jei → Tjí-Li-La-Jay, Gor-Dhum and Gor Dhum → Ghor-Dhum, Bhun → Bhrun, Kupier → Kuiper, tre-tre-tene → Træ Træ Tene. Left for you: "Center of interstellar tourism" (outline) vs "center for intergalactic tourism" ([[lore/The-Overseer|The-Overseer]]), since that's a choice of name, not a typo.
 - [ ] 🟡 🚧 🤖 **Three sources for the Unfortunates' iconography.** The outline has artifacts left on Earth. The design doc has cave paintings. lore_gaps has it learned at Kyndari through Hell. These don't exclude each other, but it's muddled. You settled that leaving it in the database was a slip-up, which is a big one for an empire that is "patient" and "scheming". *AI-suspect: the cave paintings are only in the design doc, which an AI wrote.*
+- [x] 🟡 ✅ 🧑 **One Nobody or many?** Every soldier of the program is named Nobody, and there are only a few of them, so the game's Nobody is one of a few (you, in chat on 2026-12-17; not yet in a lore note). The AI note [[Nobody]] still calls him "a single genetically engineered super human".
 - [x] 🟡 ✅ 🧑 **The House of the Elephant and Lady Idun.** The House is a Hellborn psyop: a supposedly independent human faction that hides where Hell's ships come from, based in Gor territory to see how the Republic reacts when the Gor attack peaceful humans ([[lore/Hellborn agents and the House of the Elephant|Hellborn agents and the House of the Elephant]]).
 - [x] 🟡 ✅ 🧑 **"Triple gravity" vs. the Progenitus' 1 G.** It is triple the observer's own world's gravity (lore_gaps).
 - [x] 🟡 ✅ 🧑 **Why humans say "the Unfortunates".** It is a slip-up from the sci-fi stories (lore_gaps). [[lore/Kyndari|Kyndari]] still has the older version, in which the humans named them.
@@ -155,7 +149,7 @@ Git can't tell your own words that an AI later reworded from AI prose. So a 🤖
 
 ## Where your answers went (2026-12-17)
 
-Pasted word for word, typos included; the questions from this list were left out, since they're AI text.
+Pasted word for word (the typos were fixed afterwards); the questions from this list were left out, since they're AI text.
 - [[lore/outline|outline]]: the doomsday vault (under the Shining-head line), the Sol gate before the civil war (the civil war line moved below the Sol gate's collapse), the Progenitus' journey (after the codes), hiding Shining-head (after the digging).
 - [[lore/how FTL works|how FTL works]]: how the Hellborn make gates, and that the Havi can enter and leave Hell at will.
 - [[lore/The-Mourner|The-Mourner]]: why it stays out of it.
